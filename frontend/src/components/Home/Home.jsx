@@ -13,7 +13,6 @@ import EducationSection from './EducationSection';
 import NavbarComponent from './Navbar';
 import TestimonialSection from './TestimonialSection';
 import ImpactSection from './ImpactSection';
-
 import { HelmetProvider } from 'react-helmet-async';
 import SEO from '../SEO';
 
@@ -30,7 +29,10 @@ const Home = () => {
 
   return (
     <HelmetProvider>
-      <div className="bg-gradient-to-br from-[#100D28] to-[#1A173A] min-h-screen text-white">
+      <div 
+        className="bg-gradient-to-br from-[#100D28] to-[#1A173A] min-h-screen text-white"
+        style={{ overflowX: 'hidden' }} // Prevent horizontal scrolling
+      >
         <SEO
           title="Zawadii - Simplify CBC Management Using AI"
           description="Empower schools with AI-powered CBC management and STEM education for kids. Revolutionize learning and school administration with Zawadii.tech."
