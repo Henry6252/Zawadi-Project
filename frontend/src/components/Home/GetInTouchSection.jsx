@@ -98,7 +98,7 @@ const GetInTouchSection = () => {
       </form>
 
       {/* Contact Info Section */}
-      <div className="w-full max-w-[400px] text-center mt-8 lg:mt-0 lg:text-left">
+      <div className="w-full lg:pl-40 max-w-[400px] text-center mt-8 lg:mt-0 lg:text-left">
         <h3 className="text-[#CCF9FF] text-xl font-bold mb-4">Contact Info</h3>
         <div className="text-gray-400 text-sm">
           <p>Nairobi, Kenya</p>

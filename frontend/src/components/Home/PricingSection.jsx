@@ -18,7 +18,7 @@ const PricingSection = () => {
       {/* Plans Container */}
       <div className="flex justify-center items-center flex-wrap">
         <img
-          className="w-[90%] sm:w-[80%] md:w-[60%] lg:w-[50%] max-w-[500px] mx-auto rounded-lg shadow-md object-contain"
+          className="mx-auto rounded-lg shadow-md object-contain"
           src={pricingImage}
           alt="Pricing details"
         />
