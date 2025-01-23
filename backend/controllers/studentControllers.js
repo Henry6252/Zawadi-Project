@@ -4,7 +4,7 @@ import School from '../models/schoolModel.js';
 
 // Create Student
 export const createStudent = async (req, res) => {
-  const { name, class_id, registrationNumber, grade, parentName, parentEmail, parentPhone } = req.body;
+  const { name, class_id, registrationNumber, grade, parentName, parentEmail, parentPhone, parent2Phone } = req.body;
 
   if (!name || !class_id) {
     return res.status(400).json({ error: 'Name and class ID are required' });
@@ -24,6 +24,7 @@ export const createStudent = async (req, res) => {
       parentName,
       parentEmail,
       parentPhone,
+      parent2Phone,
       school_id: req.school_id,
     });
     res.status(201).json(newStudent);
@@ -73,7 +74,7 @@ export const getStudentById = async (req, res) => {
 // Update Student
 export const updateStudent = async (req, res) => {
   const { id } = req.params;
-  const { name, class_id, registrationNumber, grade, parentName, parentEmail, parentPhone } = req.body;
+  const { name, class_id, registrationNumber, grade, parentName, parentEmail, parentPhone, parent2Phone } = req.body;
 
   try {
     const existingStudent = await Student.findOne({

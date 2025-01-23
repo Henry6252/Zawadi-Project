@@ -7,6 +7,8 @@ const Teachers = () => {
   const [newTeacher, setNewTeacher] = useState({
     name: '',
     email: '',
+    phone: '',
+    address: '',
     subject: '',
     qualification: '',
     experience: '',
@@ -77,6 +79,28 @@ const Teachers = () => {
             />
           </div>
 
+          <div className="space-y-2">
+            <h5 className="text-lg font-semibold">Teacher's Phone Number</h5>
+            <input
+              type="text"
+              placeholder="e.g.12345678"
+              value={newTeacher.phone}
+              onChange={(e) => setNewTeacher({ ...newTeacher, phone: e.target.value })}
+              className="w-full p-4 border rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <h5 className="text-lg font-semibold">Teacher's Address</h5>
+            <input
+              type="text"
+              placeholder="e.g. UpperHill, Nairobi"
+              value={newTeacher.address}
+              onChange={(e) => setNewTeacher({ ...newTeacher, address: e.target.value })}
+              className="w-full p-4 border rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+          </div>
+
           {/* Teacher Subject */}
           <div className="space-y-2">
             <h5 className="text-lg font-semibold">Teacher's Subject</h5>
@@ -115,7 +139,7 @@ const Teachers = () => {
 
           {/* Teacher Performance */}
           <div className="space-y-2">
-            <h5 className="text-lg font-semibold">Teacher's Performance</h5>
+            <h5 className="text-lg font-semibold">Teacher's Performance Ranking</h5>
             <input
               type="text"
               placeholder="e.g. Excellent"
@@ -139,6 +163,9 @@ const Teachers = () => {
             <thead className="bg-gray-200">
               <tr>
                 <th className="p-4 text-left">Name</th>
+                <th className="p-4 text-left">Email</th>
+                <th className="p-4 text-left">Phone</th>
+                <th className="p-4 text-left">Adress</th>
                 <th className="p-4 text-left">Subject</th>
                 <th className="p-4 text-left">Qualification</th>
                 <th className="p-4 text-left">Experience</th>
@@ -150,6 +177,9 @@ const Teachers = () => {
                 teachers.map((teacher, index) => (
                   <tr key={index} className="border-b">
                     <td className="p-4">{teacher.name}</td>
+                    <td className="p-4">{teacher.email}</td>
+                    <td className="p-4">{teacher.phone}</td>
+                    <td className="p-4">{teacher.address}</td>
                     <td className="p-4">{teacher.subject}</td>
                     <td className="p-4">{teacher.qualification}</td>
                     <td className="p-4">{teacher.experience}</td>

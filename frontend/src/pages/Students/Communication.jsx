@@ -5,18 +5,17 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const Communication = ({ schoolId }) => {
   const [communications, setCommunications] = useState([]);
-
+ 
   useEffect(() => {
     fetchCommunications();
   }, []);
 
   const fetchCommunications = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/announcements?school_id=${schoolId}`);
+      const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/announcements`);
       setCommunications(response.data);
     } catch (error) {
-      console.error('Error fetching communications:', error);
-      toast.error('Failed to fetch communications');
+      console.error('Error fetching announcements:', error);
     }
   };
 
@@ -31,9 +30,9 @@ const Communication = ({ schoolId }) => {
             className="mb-4 border border-gray-300 bg-white shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow"
           >
             <h3 className="text-lg font-semibold text-gray-700 mb-2">
-              {communication.title}
+              {communication.announcement}
             </h3>
-            <p className="text-sm text-gray-600">{communication.content}</p>
+            <p className="text-sm text-gray-600">{communication.section}</p>
           </div>
         ))}
       </div>

@@ -51,11 +51,14 @@ const GetInTouchSection = () => {
   };
 
   return (
-    <section className="flex flex-wrap items-center justify-between p-8 bg-[#100D28] rounded-lg shadow-xl w-full">
+    <section className="flex flex-wrap items-center justify-center p-6 sm:p-8 bg-[#100D28] rounded-lg shadow-xl w-full">
       {/* Form Section */}
-      <form onSubmit={handleSubmit} className="flex flex-col w-full pl-24 lg:w-1/2 space-y-6 mb-8 lg:mb-0">
-        <h2 className="text-center text-[#CCF9FF] text-2xl font-bold">Get In Touch</h2>
-        <p className="text-center text-gray-400 text-sm">We love to hear from you.</p>
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col w-full max-w-[600px] space-y-6 text-center"
+      >
+        <h2 className="text-[#CCF9FF] text-2xl font-bold">Get In Touch</h2>
+        <p className="text-gray-400 text-sm">We love to hear from you.</p>
         <div className="flex flex-wrap gap-4">
           <input
             name="firstName"
@@ -95,12 +98,12 @@ const GetInTouchSection = () => {
       </form>
 
       {/* Contact Info Section */}
-      <div className=" lg:w-1/3 text-center lg:text-left space-y-4">
+      <div className="w-full max-w-[400px] text-center mt-8 lg:mt-0 lg:text-left">
         <h3 className="text-[#CCF9FF] text-xl font-bold mb-4">Contact Info</h3>
         <div className="text-gray-400 text-sm">
           <p>Nairobi, Kenya</p>
           <p>
-            <FaPhone className="inline mr-2" /> 0794 203 261
+            <FaPhone className="inline mr-2" /> +254 794 203 261
           </p>
           <p>
             <FaEnvelope className="inline mr-2" /> hello@zawadii.org

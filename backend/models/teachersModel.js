@@ -9,7 +9,7 @@ const Teacher = sequelize.define('Teacher', {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,
-  },
+  }, 
   name: {
     type: DataTypes.STRING(255),
     allowNull: false,

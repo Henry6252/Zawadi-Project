@@ -142,7 +142,7 @@ const Announcement = () => {
                 <option value="">--Select Class--</option>
                 {classes.map((classItem) => (
                   <option key={classItem.id} value={classItem.id}>
-                    {classItem.name}
+                    {classItem.grade}
                   </option>
                 ))}
               </select>

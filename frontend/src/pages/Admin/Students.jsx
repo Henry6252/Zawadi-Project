@@ -13,6 +13,7 @@ const Students = () => {
     parentName: '',
     parentEmail: '',
     parentPhone: '',
+    parent2Phone: '',
     class_id: '',
   });
   const [students, setStudents] = useState([]);
@@ -45,7 +46,7 @@ const Students = () => {
 
   const handleAddStudent = async (e) => {
     e.preventDefault();
-    const { name, registrationNumber, grade, parentName, parentEmail, parentPhone, class_id } = newStudent;
+    const { name, registrationNumber, grade, parentName, parentEmail, parentPhone, parent2Phone, class_id } = newStudent;
 
     console.log('New Student Data:', newStudent);
 
@@ -73,6 +74,7 @@ const Students = () => {
           parentName: '',
           parentEmail: '',
           parentPhone: '',
+          parent2Phone: '',
           class_id: '',
         });
         toast.success('Student added successfully', { autoClose: 2000 });
@@ -154,12 +156,20 @@ const Students = () => {
               onChange={(e) => setNewStudent({ ...newStudent, parentEmail: e.target.value })}
               className="w-full p-3 border border-gray-300 rounded-lg text-lg"
             />
-            <h5>Parent Phone Number</h5>
+            <h5>Parent/Guardian Phone Number 1 </h5>
             <input
               type="text"
               placeholder="Parent Phone Number e.g. 123-456-7890 (10-2625172653, 653392-625)"
               value={newStudent.parentPhone}
               onChange={(e) => setNewStudent({ ...newStudent, parentPhone: e.target.value })}
+              className="w-full p-3 border border-gray-300 rounded-lg text-lg"
+            />
+            <h5>Parent/Guardian Phone Number 2 (Optional) </h5>
+            <input
+              type="text"
+              placeholder="Parent/Guardian Phone Number e.g. 123-456-7890 (10-2625172653, 653392-625)"
+              value={newStudent.parent2Phone}
+              onChange={(e) => setNewStudent({ ...newStudent, parent2Phone: e.target.value })}
               className="w-full p-3 border border-gray-300 rounded-lg text-lg"
             />
             <h5>Select the Class/Grade</h5>
@@ -191,9 +201,10 @@ const Students = () => {
                   <div><strong>Name:</strong> {student.name}</div>
                   <div><strong>Registration Number:</strong> {student.registrationNumber}</div>
                   <div><strong>Grade:</strong> {student.grade}</div>
-                  <div><strong>Parent Name:</strong> {student.parentName}</div>
-                  <div><strong>Parent Email:</strong> {student.parentEmail}</div>
-                  <div><strong>Parent Phone:</strong> {student.parentPhone}</div>
+                  <div><strong>Parent/Guardian Name:</strong> {student.parentName}</div>
+                  <div><strong>Parent/Guardian Email:</strong> {student.parentEmail}</div>
+                  <div><strong>Parent/Guardian Phone:</strong> {student.parentPhone}</div>
+                  <div><strong>Parent/Guardian Phone 2:</strong> {student.parent2Phone}</div>
                   <div className="flex space-x-4 mt-4">
                     <button
                       onClick={() => handleDeleteStudent(student.id)}

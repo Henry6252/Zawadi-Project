@@ -20,23 +20,22 @@ const AboutUsSection = () => {
   }, [images]);
 
   return (
-    <section className="flex items-center p-16 bg-gradient-to-r from-[#100D28] to-[#1A173A] rounded-lg shadow-lg text-left space-x-10">
+    <section className="flex flex-col lg:flex-row items-center p-10 bg-gradient-to-r from-[#100D28] to-[#1A173A] rounded-lg shadow-lg space-y-6 lg:space-y-0 lg:space-x-10">
       {/* Text Section */}
-      <div className="flex-1 mr-6 sm:mr-0 sm:mb-6">
-        <h2 className="text-4xl font-bold text-[#CCF9FF] mb-6 sm:text-3xl text-shadow-md">
+      <div className="flex-1 order-2 lg:order-1 sm:text-center sm:mb-4">
+        <h2 className="text-4xl font-bold text-[#CCF9FF] mb-6 text-shadow-md sm:text-3xl">
           About Us
         </h2>
         <p className="text-lg leading-7 text-white text-shadow-sm sm:text-base">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          Sed euismod fermentum leo, nec tincidunt nisi hendrerit non.
-          Vivamus et pulvinar libero. Nam efficitur, dolor sit amet congue tempus,
-          purus ipsum ultrices odio, eget cursus mauris nisi vel arcu. Fusce tempus,
-          justo at egestas feugiat, risus leo viverra lorem, quis pretium est libero sed ipsum.
+          At <span className="font-bold text-cyan-300">Zawadii</span>, is an innovative platform 
+          that simplifies Competency-Based Curriculum (CBC) management by enabling teachers to 
+          efficiently complete assessments and providing parents with regular updates on their 
+          children's progress. Our platform is designed to revolutionize learning and schools.
         </p>
       </div>
 
       {/* Image Section */}
-      <div className="flex-1 text-right sm:text-center">
+      <div className="flex-1 order-1 lg:order-2 sm:mb-4">
         <img
           className="w-full max-w-[400px] max-h-[300px] rounded-lg shadow-lg object-cover mx-auto"
           src={currentImage}
@@ -45,6 +44,6 @@ const AboutUsSection = () => {
       </div>
     </section>
   );
-}
+};
 
 export default AboutUsSection;

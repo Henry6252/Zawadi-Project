@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import bg from "../../assets/bg.png";
-import { BsFillBookFill, BsFillClipboardCheckFill, BsFillFileEarmarkTextFill, BsFillBarChartFill } from 'react-icons/bs';
+import { BsFillBookFill, BsFillClipboardCheckFill, BsFillFileEarmarkTextFill, BsFillBarChartFill, BsFillPersonCheckFill, BsFillPeopleFill, BsFillPieChartFill } from 'react-icons/bs';
+
 import OfferCard from './OfferCard';
 import DemoForm from './DemoForm';
 import PricingSection from './PricingSection';
@@ -31,7 +32,6 @@ const Home = () => {
     <HelmetProvider>
       <div 
         className="bg-gradient-to-br from-[#100D28] to-[#1A173A] min-h-screen text-white"
-        style={{ overflowX: 'hidden' }} // Prevent horizontal scrolling
       >
         <SEO
           title="Zawadii - Simplify CBC Management Using AI"
@@ -66,23 +66,57 @@ const Home = () => {
           <div className="flex flex-wrap justify-center gap-6 mt-10 px-4">
             <OfferCard
               icon={<BsFillBookFill />}
-              title="Create Digital Lesson Plans"
-              description="Easy to use pre-filled CBC lesson plans with PCI’s, Key inquiry questions, and suggested learning experiences."
+              title= "Curriculum Scheme of Work"
+              description= "Access structured curriculum schemes to help teachers plan their lessons efficiently."
+            
             />
             <OfferCard
               icon={<BsFillClipboardCheckFill />}
-              title="Perform Daily CBC Assessments"
-              description="Teachers can perform CBC assessments daily and upload evidence to the learner's profile."
+              title= "Automated Assessments"
+              description= "Perform automated daily CBC assessments and upload evidence for each learner."
+            
             />
             <OfferCard
               icon={<BsFillFileEarmarkTextFill />}
-              title="Generate Digital CBC Grade Books"
-              description="Generate CBC grade book curated from entire term’s assessments. No more printing of grade books."
+              title= "Comprehensive Reporting"
+              description= "Generate grade books, weekly and monthly reports, and share updates with guardians."
+          
             />
             <OfferCard
               icon={<BsFillBarChartFill />}
-              title="Weekly & Monthly Reports to Guardians"
-              description="Keep guardians informed of their children’s progress more regularly."
+              title= "Enhanced Reporting & Analytics"
+              description= "Visualize performance trends with analytics for better decision-making."
+            
+            />
+              <OfferCard
+              icon={<BsFillPersonCheckFill />}
+              title= "Guardian Engagement"
+              description= "Keep parents updated with automated weekly and monthly progress reports."
+            
+            />
+              <OfferCard
+              icon={<BsFillPeopleFill />}
+              title= "Teacher Training Support"
+              description="Access professional development resources to improve teaching methods."
+           
+            />
+              <OfferCard
+              icon={<BsFillPieChartFill />}
+              title= "Resource Management"
+              description= "Efficiently manage school resources like classrooms, equipment, and schedules."
+            
+            />
+              <OfferCard
+              icon={<BsFillClipboardCheckFill />}
+              title= "AI-Powered School Management"
+              description= "Streamline administrative tasks with AI-driven solutions."
+            
+            />
+              <OfferCard
+              icon={<BsFillBookFill />}
+              title= "STEM & Coding Lessons"
+              description= "Offer students from our partner schools access to coding, robotics, and AI education to enhance their skills."
+            
             />
           </div>
           <TestimonialSection />

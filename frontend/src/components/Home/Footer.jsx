@@ -9,12 +9,12 @@ const FooterContainer = styled.footer`
   padding: 20px;
   text-align: center;
   width: 100%;
-  margin-top: 40px; /* Adjust margin-top as needed */
+  margin-top: 40px;
 `;
 
 const FooterText = styled.p`
   font-size: 14px;
-  cursor: pointer; /* Add cursor pointer for clickable text */
+  cursor: pointer;
 `;
 
 const FooterLinks = styled.div`

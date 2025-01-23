@@ -36,6 +36,10 @@ const Student = sequelize.define('Student', {
     type: DataTypes.STRING(20),
     allowNull: true,
   },
+  parent2Phone: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
+  },
   class_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
