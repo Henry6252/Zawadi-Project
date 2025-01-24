@@ -4,6 +4,14 @@ export const LessonPlansContainer = styled.div`
   padding: 20px;
   background-color: #f9f9f9;
   min-height: 100vh;
+  
+  /* Default padding-left for larger devices */
+  padding-left: 150px;
+
+  /* Responsive styles */
+  @media (max-width: 768px) {
+    padding-left: 5px;
+  }
 `;
 
 export const LessonPlan = styled.div`

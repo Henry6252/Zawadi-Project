@@ -45,7 +45,11 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
   };
 
   return (
-    <form onSubmit={handleAddLessonPlan} className="bg-white p-6 rounded-lg shadow-md space-y-4 max-w-lg mx-auto lg:pl-24">
+<form 
+  onSubmit={handleAddLessonPlan} 
+  className="bg-white p-6 rounded-lg shadow-md space-y-4 max-w-lg mx-auto lg:pl-24"
+>
+
       <input
         type="text"
         placeholder="Enter lesson plan title"

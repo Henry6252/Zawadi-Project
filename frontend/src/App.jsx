@@ -75,6 +75,7 @@ import StudentGradeBook from './pages/Students/StudentGradeBook.jsx';
 import StudentPerformanceTracking from './pages/Students/StudentPerformaceTracking.jsx';
 import YearlyGradeBook from './pages/Students/YearlyReport.jsx';
 import TermlyGradeBooks from './pages/Teachers/GradeBook/TermlyGradeBooks.jsx';
+import OurPartnerSchools from './components/Home/OurPartnerSchools.jsx'
 
 import Layout from './Layout';
 
@@ -92,6 +93,8 @@ const App = () => {
         <Route path="/admin-signin" element={<AdminSignIn />} />
         <Route path="/parent-signin" element={<ParentSignIn />} />
         <Route path="/teacher-signin" element={<TeacherSignIn />} />
+
+        <Route path="/our-partner-schools" element={<OurPartnerSchools />} />
 
         <Route path="/admin/*" element={<ProtectedRoute roles={['admin', 'super-admin']}><AdminLayout /></ProtectedRoute>} />
         <Route path="/teacher/*" element={<ProtectedRoute roles={['teacher', 'super-admin']}><TeacherLayout /></ProtectedRoute>} />

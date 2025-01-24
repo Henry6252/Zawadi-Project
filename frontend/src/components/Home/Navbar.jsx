@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import bg1 from "../../assets/bg1.png";
+import logo from "../../assets/logo.png";
 
 const NavbarComponent = () => {
   const [showLinks, setShowLinks] = useState(false);
@@ -38,7 +38,7 @@ const NavbarComponent = () => {
   return (
     <nav className="fixed top-0 left-0 w-full flex flex-wrap items-center justify-between p-4 bg-[rgba(16,13,40,0.8)] backdrop-blur-sm shadow-lg text-white z-50">
       <img
-        src={bg1}
+        src={logo}
         alt="Logo"
         className="w-[150px] h-auto md:absolute md:left-1/2 md:transform md:-translate-x-1/2 md:mb-2"
       />
@@ -56,6 +56,12 @@ const NavbarComponent = () => {
           showLinks ? 'flex' : 'hidden'
         } flex-col md:flex-row items-center md:space-x-8 space-y-4 md:space-y-0 w-full md:w-auto mt-2 md:mt-0 px-4`}
       >
+        <a
+          href="/"
+          className="font-bold text-lg hover:text-[#00EFFF] transition duration-300"
+        >
+          Home
+        </a>
         {/* Features Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
@@ -89,10 +95,19 @@ const NavbarComponent = () => {
           Pricing
         </a>
         <a
-          href="#"
-          className="font-bold text-lg hover:text-[#00EFFF] transition duration-300"
+        href="https://forms.gle/MCcuBMKzYikoLnub8"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-bold text-lg hover:text-[#00EFFF] transition duration-300"
         >
           Request a Demo
+        </a>
+
+        <a
+          href="/our-partner-schools"
+          className="font-bold text-lg hover:text-[#00EFFF] transition duration-300"
+        >
+          Schools
         </a>
       </div>
       {/* Sign In Button */}
