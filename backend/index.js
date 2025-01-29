@@ -48,7 +48,7 @@ dotenv.config();
 const app = express();
 const PORT = config.port;
 const { sequelize } = config;
- 
+
 app.use(express.json());
 app.use(cors());
 

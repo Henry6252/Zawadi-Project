@@ -1,0 +1,16 @@
+# Node.js
+
+.env
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# macOS
+.DS_Store
+
+# VSCode
+.vscode/
+
+# React build
+build/
+dist/
