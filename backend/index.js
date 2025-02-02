@@ -41,6 +41,7 @@ import allassessmentRouter from './routers/allassessmentRouter.js';
 import Assessment from './models/allassessmentModel.js';
 import Rubric from './models/rubricModel.js';
 import termlyReportsRouter from './routers/termlyReportsRouter.js';
+import chatRouter from './routers/chatRouter.js';
 
  
 dotenv.config(); 
@@ -125,6 +126,7 @@ app.use('/api/request-demo', demoRouter);
 app.use('/api/summative-assessments', assessments);
 app.use('/api/allassessments', allassessmentRouter);
 app.use('/api/reporting-time', reportingTimeRouter);
+app.use('/api/chat', chatRouter);
 
 // Sync database
 sequelize.sync()
