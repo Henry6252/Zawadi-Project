@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BsGraphUp, BsBook } from 'react-icons/bs';
-import { FaUserPlus, FaUserTie, FaBookOpen, FaBullhorn } from 'react-icons/fa';
-import { MdSettings, MdMenu, MdClose } from 'react-icons/md';
+import { BsGraphUp, BsBook, BsGear } from 'react-icons/bs';
+import { 
+  FaUserPlus, 
+  FaUserTie, 
+  FaBookOpen, 
+  FaBullhorn, 
+  FaUserCog, 
+  FaChalkboardTeacher,
+  FaCalendarCheck,
+  FaGraduationCap
+} from 'react-icons/fa';
+import { MdSettings, MdMenu, MdClose, MdSchool, MdAdminPanelSettings } from 'react-icons/md';
 import bg1 from '../../assets/bg1.png';
 
 const AdminSidebar = () => {
@@ -11,13 +20,51 @@ const AdminSidebar = () => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
+  // Navigation menu items grouped by category
+  const navigationItems = [
+    {
+      category: "Overview",
+      items: [
+        { path: '/admin/dashboard', icon: <BsGraphUp />, label: 'Dashboard' },
+      ]
+    },
+    {
+      category: "User Management",
+      items: [
+        { path: '/admin/students', icon: <FaGraduationCap />, label: 'Add Students' },
+        { path: '/admin/teachers', icon: <FaChalkboardTeacher />, label: 'Add Teachers' },
+        { path: '/admin/teacher-attendance', icon: <FaCalendarCheck />, label: 'Teacher Attendance' },
+      ]
+    },
+    {
+      category: "Academic Setup",
+      items: [
+        { path: '/admin/classes', icon: <MdSchool />, label: 'Add Classes' },
+        { path: '/admin/curriculum-management', icon: <FaBookOpen />, label: 'Curriculum Management' },
+      ]
+    },
+    {
+      category: "Communication",
+      items: [
+        { path: '/admin/communication', icon: <FaBullhorn />, label: 'Notifications' },
+      ]
+    },
+    {
+      category: "Administration",
+      items: [
+        { path: '/admin/settings', icon: <MdAdminPanelSettings />, label: 'Settings' },
+      ]
+    }
+  ];
+
   return (
     <>
       {/* Hamburger Menu */}
-      <div className="lg:hidden fixed top-4 left-4 z-20">
+      <div className="lg:hidden fixed top-4 left-4 z-30">
         <button
           onClick={toggleSidebar}
           className="text-2xl p-2 bg-blue-500 text-white rounded-full shadow-lg"
+          aria-label={isSidebarOpen ? "Close menu" : "Open menu"}
         >
           {isSidebarOpen ? <MdClose /> : <MdMenu />}
         </button>
@@ -25,111 +72,68 @@ const AdminSidebar = () => {
 
       {/* Sidebar */}
       <div
-        className={`fixed top-0 left-0 h-full bg-white shadow-md z-10 transform transition-transform ${
+        className={`fixed top-0 left-0 h-screen bg-white shadow-xl z-20 transform transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0 lg:w-64`}
+        } lg:translate-x-0 lg:w-64 flex flex-col`}
       >
-        <div className="flex justify-center items-center py-6">
+        {/* Logo Section */}
+        <div className="flex justify-center items-center py-3 border-b border-gray-200">
           <img src={bg1} alt="Logo" className="w-40 h-auto" />
         </div>
-        <ul className="space-y-2">
-          <li className="group">
-            <Link
-              to="/admin/dashboard"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/dashboard' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <BsGraphUp className="mr-3 group-hover:text-blue-500" />
-              Dashboard
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/classes"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/classes' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <BsBook className="mr-3 group-hover:text-blue-500" />
-              Add Classes
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/students"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/students' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <FaUserPlus className="mr-3 group-hover:text-blue-500" />
-              Add Students
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/teachers"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/teachers' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <FaUserTie className="mr-3 group-hover:text-blue-500" />
-              Add Teachers
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/teacher-attendance"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/teachers-attendance' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <FaBookOpen className="mr-3 group-hover:text-blue-500" />
-              Teacher's Attendance Time
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/curriculum-management"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/curriculum-management' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <FaBookOpen className="mr-3 group-hover:text-blue-500" />
-              Curriculum Management
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/communication"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/communication' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <FaBullhorn className="mr-3 group-hover:text-blue-500" />
-              Notifications
-            </Link>
-          </li>
-          <li className="group">
-            <Link
-              to="/admin/settings"
-              className={`flex items-center px-4 py-2 text-lg font-medium transition-transform transform group-hover:scale-105 group-hover:bg-blue-50 ${
-                location.pathname === '/admin/settings' ? 'text-blue-500' : 'text-gray-700'
-              }`}
-            >
-              <MdSettings className="mr-3 group-hover:text-blue-500" />
-              Settings
-            </Link>
-          </li>
-        </ul>
+
+        {/* Scrollable Menu Items */}
+        <div className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+          {navigationItems.map((group, groupIndex) => (
+            <div key={groupIndex} className="mb-4">
+              <h3 className="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-4 mb-2">
+                {group.category}
+              </h3>
+              <ul className="space-y-1">
+                {group.items.map((item, itemIndex) => (
+                  <li key={itemIndex} className="group px-2">
+                    <Link
+                      to={item.path}
+                      className={`flex items-center px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
+                        location.pathname === item.path 
+                          ? 'bg-blue-100 text-blue-600' 
+                          : 'text-gray-700 hover:bg-blue-50 hover:text-blue-500'
+                      }`}
+                    >
+                      <span className={`mr-3 text-lg ${
+                        location.pathname === item.path ? 'text-blue-500' : 'text-gray-500 group-hover:text-blue-500'
+                      }`}>
+                        {item.icon}
+                      </span>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          
+          {/* Admin Info */}
+          <div className="px-4 py-4 mt-auto border-t border-gray-200">
+            <div className="flex items-center">
+              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                <FaUserCog className="text-white" />
+              </div>
+              <div className="ml-3">
+                <p className="text-sm font-medium text-gray-700">Admin Portal</p>
+                <p className="text-xs text-gray-500">Version 1.0.0</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Overlay for Small Screens */}
+      {/* Overlay */}
       {isSidebarOpen && (
         <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-10 lg:hidden"
           onClick={toggleSidebar}
-          className="fixed inset-0 bg-black opacity-50 z-5 lg:hidden"
-        />
+          aria-hidden="true"
+        ></div>
       )}
     </>
   );

@@ -16,6 +16,7 @@
     "@react-pdf/renderer": "^3.4.4",
     "amqplib": "^0.10.4",
     "axios": "^1.7.5",
+    "dompurify": "^3.2.4",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
     "lorem-ipsum": "^2.0.8",

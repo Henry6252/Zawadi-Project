@@ -1,5 +1,4 @@
 import { getResponseFromGemini, getResponseFromOpenAI } from '../services/aiServices.js';
-import axios from 'axios';
 
 export const chatWithAI = async (req, res) => {
   const { message, apiChoice } = req.body;
@@ -27,24 +26,30 @@ const generateDynamicResponse = (question, aiResponse) => {
   const lowerQuestion = question.toLowerCase();
 
   if (/math|add|plus|subtract|multiply|divide|calculate/.test(lowerQuestion)) {
-    return `Let's solve this step by step! ✨  
-1️⃣ Do you know how to count? Try counting from 1 to 10!  
-2️⃣ If you have **two apples** 🍏🍏 and take away one, how many are left?  
-Tell me your answer, and then I'll help more!`;
+    return `<p>Let's solve this step by step! ✨</p>  
+<ol>
+  <li>First, let's understand what we're trying to solve.</li>
+  <li>If you have <strong>two apples</strong> 🍏🍏 and take away one, how many are left?</li>
+</ol>
+<p>Tell me your answer, and then I'll help more!</p>`;
   }
 
   if (/science|why|explain|how does|what happens/.test(lowerQuestion)) {
-    return `Great science question! 🌍 Let's think step by step.  
-1️⃣ What do you already know about this topic? 🤔  
-2️⃣ What do you think happens if we change something? (Like adding heat to ice ❄️➡️💧)  
-Tell me your thoughts, then I'll explain more! 🚀`;
+    return `<p>Great science question! 🌍 Let's think step by step.</p>
+<ol>
+  <li>What do you already know about this topic? 🤔</li>  
+  <li>What do you think happens if we change something? (Like adding heat to ice ❄️➡️💧)</li>
+</ol>
+<p>Tell me your thoughts, then I'll explain more! 🚀</p>`;
   }
 
   if (/history|when|who discovered|who invented/.test(lowerQuestion)) {
-    return `History is fun! 🏰 Before I tell you the answer,  
-1️⃣ Do you know when this event happened? Try guessing!  
-2️⃣ What do you think was important about this event? 🤓  
-Tell me your ideas, and I'll explain!`;
+    return `<p>History is fun! 🏰 Before I tell you the answer:</p>
+<ol>
+  <li>Do you know when this event happened? Try guessing!</li>  
+  <li>What do you think was important about this event? 🤓</li>
+</ol>
+<p>Tell me your ideas, and I'll explain!</p>`;
   }
 
   return aiResponse; // Default to AI response if no subject matches
@@ -53,13 +58,25 @@ Tell me your ideas, and I'll explain!`;
 export const generateNotes = async (req, res) => {
   const { topic, grade, apiChoice } = req.body;
 
+  if (!topic) {
+    return res.status(400).json({ error: "Topic is required" });
+  }
+
   try {
     let response;
-    // Call Gemini API based on the apiChoice
+    let prompt = `Generate comprehensive, well-structured educational notes on ${topic}`;
+    
+    if (grade) {
+      prompt += ` suitable for ${grade} school students`;
+    }
+    
+    prompt += `. Use headings, bullet points, and highlight important terms with bold. Include 3-5 sections covering key concepts.`;
+
+    // Call AI API based on the apiChoice
     if (apiChoice === 'gemini') {
-      response = await getResponseFromGemini(`Generate notes for the topic: ${topic} for grade: ${grade}`);
+      response = await getResponseFromGemini(prompt);
     } else {
-      response = await getResponseFromOpenAI(`Generate notes for the topic: ${topic} for grade: ${grade}`);
+      response = await getResponseFromOpenAI(prompt);
     }
 
     // Send back the generated notes
@@ -77,14 +94,27 @@ export const generateQuiz = async (req, res) => {
     return res.status(400).json({ error: "Quiz topic is required" });
   }
 
-  const aiPrompt = `Generate a simple quiz question on the topic: ${topic}. Provide exactly one question with two answer options, where one is correct and the other is incorrect. Format:
-{
-  "question": "Your question here?",
-  "options": [
-    { "text": "Option 1", "correct": true },
-    { "text": "Option 2", "correct": false }
-  ]
-}`;
+  const aiPrompt = `Generate a quiz on the topic: ${topic}. 
+Provide 3 questions with multiple choice answers (2-4 options each).
+Make sure to indicate which option is correct.
+
+Format your response as valid JSON matching this structure:
+[
+  {
+    "question": "Question text here?",
+    "options": [
+      { "text": "Option 1", "correct": true },
+      { "text": "Option 2", "correct": false }
+    ]
+  },
+  {
+    "question": "Next question here?",
+    "options": [
+      { "text": "Option 1", "correct": false },
+      { "text": "Option 2", "correct": true }
+    ]
+  }
+]`;
 
   try {
     let response;
@@ -97,9 +127,10 @@ export const generateQuiz = async (req, res) => {
     // Debug: Log raw response
     console.log("Raw AI Response:", response);
 
-    // Clean response by removing Markdown artifacts (e.g., ```json)
-    // Clean response by removing Markdown artifacts (e.g., ```json)
-    let cleanedResponse = response.replace(/```json|```/g, "").trim();
+    // Clean response by removing HTML tags for JSON parsing
+    let cleanedResponse = response.replace(/<\/?[^>]+(>|$)/g, "").trim();
+    // Remove Markdown artifacts
+    cleanedResponse = cleanedResponse.replace(/```json|```/g, "").trim();
 
     // Ensure response is valid JSON
     let formattedResponse;
@@ -107,12 +138,26 @@ export const generateQuiz = async (req, res) => {
       formattedResponse = JSON.parse(cleanedResponse);
     } catch (parseError) {
       console.error("Error parsing AI response:", parseError);
-      return res.status(500).json({ error: "Invalid JSON response from AI" });
+      
+      // Fallback: Try to create JSON ourselves with a single sample question
+      return res.status(200).json({ 
+        quizQuestions: [
+          {
+            question: `Sample question about ${topic}?`,
+            options: [
+              { text: "Sample answer 1", correct: true },
+              { text: "Sample answer 2", correct: false }
+            ]
+          }
+        ],
+        error: "Could not parse AI response properly" 
+      });
     }
 
     // Ensure response is always an array
-    res.status(200).json({ quizQuestions: Array.isArray(formattedResponse) ? formattedResponse : [formattedResponse] });
-
+    res.status(200).json({ 
+      quizQuestions: Array.isArray(formattedResponse) ? formattedResponse : [formattedResponse] 
+    });
 
   } catch (error) {
     console.error("Quiz generation error:", error);
