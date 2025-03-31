@@ -9,6 +9,7 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
     content: '',
     class_id: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const navigate = useNavigate();
 
@@ -17,6 +18,7 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
     const { title, content, class_id } = newLessonPlan;
 
     if (title.trim() !== '' && content.trim() !== '' && class_id !== '') {
+      setIsSubmitting(true);
       try {
         const response = await axios.post(`${import.meta.env.VITE_REACT_APP_API_URL}/api/lessonplans`, 
           newLessonPlan, {
@@ -34,6 +36,8 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
       } catch (error) {
         console.error('Error adding lesson plan:', error.response?.data || error.message);
         toast.error('Failed to add lesson plan');
+      } finally {
+        setIsSubmitting(false);
       }
     } else {
       toast.error('Please fill in all fields');
@@ -45,46 +49,75 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
   };
 
   return (
-<form 
-  onSubmit={handleAddLessonPlan} 
-  className="bg-white p-6 rounded-lg shadow-md space-y-4 max-w-lg mx-auto lg:pl-24"
->
-
-      <input
-        type="text"
-        placeholder="Enter lesson plan title"
-        value={newLessonPlan.title}
-        onChange={(e) => setNewLessonPlan({ ...newLessonPlan, title: e.target.value })}
-        className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-      <textarea
-        placeholder="Enter lesson plan content"
-        value={newLessonPlan.content}
-        onChange={(e) => setNewLessonPlan({ ...newLessonPlan, content: e.target.value })}
-        className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-36 resize-none"
-      />
-      <select
-        value={newLessonPlan.class_id}
-        onChange={(e) => setNewLessonPlan({ ...newLessonPlan, class_id: e.target.value })}
-        className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
-        <option value="" disabled>Select class</option>
-        {classes.map((classItem) => (
-          <option key={classItem.id} value={classItem.id}>
-            {classItem.grade}
-          </option>
-        ))}
-      </select>
-      <div className="flex justify-between items-center space-x-4">
-        <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700">
-          Add Lesson Plan
+    <form 
+      onSubmit={handleAddLessonPlan} 
+      className="space-y-6 max-w-3xl mx-auto"
+    >
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="col-span-2 md:col-span-1">
+          <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">Lesson Title</label>
+          <input
+            id="title"
+            type="text"
+            placeholder="Enter a descriptive title"
+            value={newLessonPlan.title}
+            onChange={(e) => setNewLessonPlan({ ...newLessonPlan, title: e.target.value })}
+            className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+        
+        <div className="col-span-2 md:col-span-1">
+          <label htmlFor="class" className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+          <select
+            id="class"
+            value={newLessonPlan.class_id}
+            onChange={(e) => setNewLessonPlan({ ...newLessonPlan, class_id: e.target.value })}
+            className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value="" disabled>Select class</option>
+            {classes.map((classItem) => (
+              <option key={classItem.id} value={classItem.id}>
+                {classItem.grade}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      
+      <div>
+        <label htmlFor="content" className="block text-sm font-medium text-gray-700 mb-1">Lesson Content</label>
+        <textarea
+          id="content"
+          placeholder="Enter lesson plan details, objectives, activities, and resources..."
+          value={newLessonPlan.content}
+          onChange={(e) => setNewLessonPlan({ ...newLessonPlan, content: e.target.value })}
+          rows={6}
+          className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        />
+      </div>
+      
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+        <button 
+          type="submit" 
+          disabled={isSubmitting}
+          className={`w-full sm:w-1/2 px-6 py-3 rounded-md font-medium text-white transition-colors ${
+            isSubmitting 
+              ? 'bg-blue-400 cursor-not-allowed' 
+              : 'bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500'
+          }`}
+        >
+          {isSubmitting ? 'Adding...' : 'Add Lesson Plan'}
         </button>
+        
         <button
           type="button"
           onClick={handleAiButtonClick}
-          className="w-full bg-green-600 text-white py-3 rounded-md hover:bg-green-700"
+          className="w-full sm:w-1/2 px-6 py-3 bg-green-600 text-white rounded-md font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors flex items-center justify-center"
         >
-          Use AI For Lesson Plan
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Generate with AI
         </button>
       </div>
     </form>

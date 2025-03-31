@@ -16,7 +16,7 @@ import SettingsProfile from '../src/pages/Admin/SettingsProfile';
 import CurriculumManagement from './pages/Admin/CurriculumManagementSection/CurriculumManagement.jsx';
 import Students from './pages/Admin/Students.jsx';
 import AllCurriculums from "./pages/Admin/AllCurriculums.jsx";
-import StudentAssignments from '../src/pages/Students/Assignments';
+import StudentAssignments from '../src/pages/Students/Assignments';0
 import ProfileSection from '../src/pages/Students/Profile';
 import Feedback from './pages/Students/Feedback.jsx';
 import Grades from './pages/Students/Grades.jsx';
@@ -76,6 +76,11 @@ import StudentPerformanceTracking from './pages/Students/StudentPerformaceTracki
 import YearlyGradeBook from './pages/Students/YearlyReport.jsx';
 import TermlyGradeBooks from './pages/Teachers/GradeBook/TermlyGradeBooks.jsx';
 import OurPartnerSchools from './components/Home/OurPartnerSchools.jsx'
+
+import TeacherSidebar from "./pages/Teachers/Sidebar.jsx";
+import SuperAdminSidebar from './pages/SuperAdminDashboard/Sidebar.jsx';
+import StudentSidebar from './pages/Students/Sidebar.jsx';
+import AdminSidebar from './pages/Admin/Sidebar.jsx';
 
 import Layout from './Layout';
 
@@ -179,4 +184,4 @@ const App = () => {
 };
 
 export default App;
-                                                                           
+                                         
