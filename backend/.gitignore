@@ -1,16 +1,45 @@
 # Node.js
+node_modules/  # Exclude all dependencies
+.env           # Environment variables (sensitive data)
+.env.local     # Local environment overrides
+npm-debug.log  # NPM error logs
+yarn-debug.log # Yarn debug logs
+yarn-error.log # Yarn error logs
+package-lock.json # (Optional: exclude if using Yarn)
+yarn.lock      # (Optional: exclude if using NPM)
 
-.env
-npm-debug.log
-yarn-debug.log
-yarn-error.log
+# Build directories
+build/         # React/Vite/Next.js build output
+dist/          # Production build output
+.next/         # Next.js build cache
+out/           # Alternative build folder
+
+# Cache & temp files
+.cache/
+.temp/
+.tmp/
+
+# IDE & Editor files
+.vscode/       # VSCode settings
+.idea/         # JetBrains IDE (WebStorm, IntelliJ)
+*.suo          # Windows OS user settings
+*.ntvs*
+*.njsproj
+*.sln
 
 # macOS
-.DS_Store
+.DS_Store      # macOS metadata file
 
-# VSCode
-.vscode/
+# Windows
+Thumbs.db      # Windows thumbnail cache
+Desktop.ini    # Windows folder customization
 
-# React build
-build/
-dist/
+# Testing (Jest, Cypress, etc.)
+coverage/      # Test coverage reports
+cypress/videos/
+cypress/screenshots/
+
+# Misc
+*.log          # General log files
+*.bak          # Backup files
+*.swp          # Vim swap files

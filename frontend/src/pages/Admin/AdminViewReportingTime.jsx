@@ -141,138 +141,147 @@ const AdminViewReportingTime = () => {
   const groupedReports = groupReportsByDate();
 
   return (
-    <div className="p-6 max-w-screen-xl mx-auto bg-white rounded-lg shadow-lg">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Teacher Attendance Report</h1>
-        <p className="text-gray-600">View and analyze teacher arrival and departure times</p>
-      </div>
-      
-      {/* Week Selection */}
-      <div className="mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-          <div>
-            <label htmlFor="week-select" className="block text-sm font-medium text-gray-700 mb-1">Select Week:</label>
-            <select 
-              id="week-select"
-              className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-              onChange={handleWeekChange}
-              defaultValue={0}
-            >
-              {availableWeeks.map((week, index) => (
-                <option key={index} value={index}>
-                  {formatWeekRange(week)}
-                </option>
-              ))}
-            </select>
-          </div>
-          
-          <div className="lg:ml-auto flex items-center">
-            <div className="bg-blue-50 text-blue-700 p-2 rounded-md">
-              <span className="font-semibold">Current Week: </span>
-              {formatWeekRange(selectedWeek)}
+    <div className="min-h-screen bg-gray-50 pl-0 sm:pl-4 md:pl-8 lg:pl-12 xl:pl-16 2xl:pl-24">
+      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+        <div className="bg-white rounded-lg shadow-lg">
+          <div className="p-4 sm:p-6 lg:p-8">
+            <div className="mb-6 sm:mb-8 lg:pl-6">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">Teacher Attendance Report</h1>
+              <p className="text-gray-600">View and analyze teacher arrival and departure times</p>
             </div>
-          </div>
-        </div>
-      </div>
-      
-      {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block p-4 border border-gray-200 rounded-lg">
-            <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="mt-2 text-gray-600">Loading report data...</p>
-          </div>
-        </div>
-      ) : error ? (
-        <div className="bg-red-50 p-4 rounded-md border border-red-200 text-red-700 text-center">
-          <p>{error}</p>
-        </div>
-      ) : Object.keys(groupedReports).length > 0 ? (
-        <>
-          {/* Summary panel */}
-          <div className="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
-              <h3 className="text-lg font-semibold text-blue-800">Total Records</h3>
-              <p className="text-3xl font-bold text-blue-600">{reports.length}</p>
-            </div>
-            <div className="bg-green-50 p-4 rounded-lg border border-green-100">
-              <h3 className="text-lg font-semibold text-green-800">On Time</h3>
-              <p className="text-3xl font-bold text-green-600">
-                {reports.filter(r => r.status.toLowerCase() === 'on time').length}
-              </p>
-            </div>
-            <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-100">
-              <h3 className="text-lg font-semibold text-yellow-800">Late</h3>
-              <p className="text-3xl font-bold text-yellow-600">
-                {reports.filter(r => r.status.toLowerCase() === 'late').length}
-              </p>
-            </div>
-            <div className="bg-red-50 p-4 rounded-lg border border-red-100">
-              <h3 className="text-lg font-semibold text-red-800">Absent</h3>
-              <p className="text-3xl font-bold text-red-600">
-                {reports.filter(r => r.status.toLowerCase() === 'absent').length}
-              </p>
-            </div>
-          </div>
-          
-          {/* Daily reports */}
-          {Object.keys(groupedReports).map((dateKey, index) => (
-            <div key={index} className="mb-8">
-              <div className="flex items-center mb-4">
-                <h2 className="text-xl font-semibold text-gray-800">{formatDate(groupedReports[dateKey][0].createdAt)}</h2>
-                <span className="ml-3 bg-gray-100 text-gray-700 py-1 px-3 text-sm rounded-full">
-                  {groupedReports[dateKey].length} records
-                </span>
-              </div>
-              
-              <div className="overflow-x-auto">
-                <table className="min-w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
-                  <thead className="bg-gray-100">
-                    <tr>
-                      <th className="py-3 px-6 text-left text-gray-700 font-semibold">Teacher Name</th>
-                      <th className="py-3 px-6 text-left text-gray-700 font-semibold">Arrival Time</th>
-                      <th className="py-3 px-6 text-left text-gray-700 font-semibold">Departure Time</th>
-                      <th className="py-3 px-6 text-left text-gray-700 font-semibold">Session</th>
-                      <th className="py-3 px-6 text-left text-gray-700 font-semibold">Status</th>
-                      <th className="py-3 px-6 text-left text-gray-700 font-semibold">Time Recorded</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {groupedReports[dateKey].map((report, reportIndex) => (
-                      <tr 
-                        key={reportIndex} 
-                        className={`${reportIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}
-                      >
-                        <td className="py-3 px-6 border-b border-gray-200 font-medium">{report.teacherName}</td>
-                        <td className="py-3 px-6 border-b border-gray-200">{formatTime(report.arrivalTime)}</td>
-                        <td className="py-3 px-6 border-b border-gray-200">{formatTime(report.departureTime)}</td>
-                        <td className="py-3 px-6 border-b border-gray-200">{report.session}</td>
-                        <td className="py-3 px-6 border-b border-gray-200">
-                          <span className={`py-1 px-2 rounded-full text-sm ${getStatusStyle(report.status)}`}>
-                            {report.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-6 border-b border-gray-200 text-gray-500 text-sm">
-                          {new Date(report.createdAt).toLocaleTimeString()}
-                        </td>
-                      </tr>
+            
+            {/* Week Selection */}
+            <div className="mb-6 sm:mb-8 bg-gray-50 p-3 sm:p-4 rounded-lg border border-gray-200">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="w-full sm:w-64">
+                  <label htmlFor="week-select" className="block text-sm font-medium text-gray-700 mb-1">Select Week:</label>
+                  <select 
+                    id="week-select"
+                    className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                    onChange={handleWeekChange}
+                    defaultValue={0}
+                  >
+                    {availableWeeks.map((week, index) => (
+                      <option key={index} value={index}>
+                        {formatWeekRange(week)}
+                      </option>
                     ))}
-                  </tbody>
-                </table>
+                  </select>
+                </div>
+                
+                <div className="sm:ml-auto">
+                  <div className="bg-blue-50 text-blue-700 p-2 rounded-md text-sm sm:text-base">
+                    <span className="font-semibold">Current Week: </span>
+                    {formatWeekRange(selectedWeek)}
+                  </div>
+                </div>
               </div>
             </div>
-          ))}
-        </>
-      ) : (
-        <div className="text-center py-16 bg-gray-50 rounded-lg border border-gray-200">
-          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <h3 className="mt-2 text-lg font-medium text-gray-900">No data available</h3>
-          <p className="mt-1 text-gray-500">No attendance records found for the selected week.</p>
+            
+            {loading ? (
+              <div className="text-center py-8 sm:py-12">
+                <div className="inline-block p-4 border border-gray-200 rounded-lg">
+                  <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                  <p className="mt-2 text-gray-600">Loading report data...</p>
+                </div>
+              </div>
+            ) : error ? (
+              <div className="bg-red-50 p-4 rounded-md border border-red-200 text-red-700 text-center">
+                <p>{error}</p>
+              </div>
+            ) : Object.keys(groupedReports).length > 0 ? (
+              <>
+                {/* Summary panel */}
+                <div className="mb-6 sm:mb-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="bg-blue-50 p-3 sm:p-4 rounded-lg border border-blue-100">
+                    <h3 className="text-base sm:text-lg font-semibold text-blue-800">Total Records</h3>
+                    <p className="text-xl sm:text-3xl font-bold text-blue-600">{reports.length}</p>
+                  </div>
+                  <div className="bg-green-50 p-3 sm:p-4 rounded-lg border border-green-100">
+                    <h3 className="text-base sm:text-lg font-semibold text-green-800">On Time</h3>
+                    <p className="text-xl sm:text-3xl font-bold text-green-600">
+                      {reports.filter(r => r.status.toLowerCase() === 'on time').length}
+                    </p>
+                  </div>
+                  <div className="bg-yellow-50 p-3 sm:p-4 rounded-lg border border-yellow-100">
+                    <h3 className="text-base sm:text-lg font-semibold text-yellow-800">Late</h3>
+                    <p className="text-xl sm:text-3xl font-bold text-yellow-600">
+                      {reports.filter(r => r.status.toLowerCase() === 'late').length}
+                    </p>
+                  </div>
+                  <div className="bg-red-50 p-3 sm:p-4 rounded-lg border border-red-100">
+                    <h3 className="text-base sm:text-lg font-semibold text-red-800">Absent</h3>
+                    <p className="text-xl sm:text-3xl font-bold text-red-600">
+                      {reports.filter(r => r.status.toLowerCase() === 'absent').length}
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Daily reports */}
+                {Object.keys(groupedReports).map((dateKey, index) => (
+                  <div key={index} className="mb-6 sm:mb-8">
+                    <div className="flex items-center mb-3 sm:mb-4">
+                      <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+                        {formatDate(groupedReports[dateKey][0].createdAt)}
+                      </h2>
+                      <span className="ml-2 sm:ml-3 bg-gray-100 text-gray-700 py-1 px-2 sm:px-3 text-xs sm:text-sm rounded-full">
+                        {groupedReports[dateKey].length} records
+                      </span>
+                    </div>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+                        <thead className="bg-gray-100">
+                          <tr>
+                            <th className="py-2 sm:py-3 px-3 sm:px-6 text-left text-xs sm:text-sm text-gray-700 font-semibold">Teacher Name</th>
+                            <th className="py-2 sm:py-3 px-3 sm:px-6 text-left text-xs sm:text-sm text-gray-700 font-semibold hidden sm:table-cell">Arrival Time</th>
+                            <th className="py-2 sm:py-3 px-3 sm:px-6 text-left text-xs sm:text-sm text-gray-700 font-semibold hidden md:table-cell">Departure Time</th>
+                            <th className="py-2 sm:py-3 px-3 sm:px-6 text-left text-xs sm:text-sm text-gray-700 font-semibold hidden lg:table-cell">Session</th>
+                            <th className="py-2 sm:py-3 px-3 sm:px-6 text-left text-xs sm:text-sm text-gray-700 font-semibold">Status</th>
+                            <th className="py-2 sm:py-3 px-3 sm:px-6 text-left text-xs sm:text-sm text-gray-700 font-semibold hidden md:table-cell">Time Recorded</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {groupedReports[dateKey].map((report, reportIndex) => (
+                            <tr 
+                              key={reportIndex} 
+                              className={`${reportIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}
+                            >
+                              <td className="py-2 sm:py-3 px-3 sm:px-6 border-b border-gray-200 font-medium text-xs sm:text-sm">{report.teacherName}</td>
+                              <td className="py-2 sm:py-3 px-3 sm:px-6 border-b border-gray-200 text-xs sm:text-sm hidden sm:table-cell">{formatTime(report.arrivalTime)}</td>
+                              <td className="py-2 sm:py-3 px-3 sm:px-6 border-b border-gray-200 text-xs sm:text-sm hidden md:table-cell">{formatTime(report.departureTime)}</td>
+                              <td className="py-2 sm:py-3 px-3 sm:px-6 border-b border-gray-200 text-xs sm:text-sm hidden lg:table-cell">{report.session}</td>
+                              <td className="py-2 sm:py-3 px-3 sm:px-6 border-b border-gray-200">
+                                <span className={`py-1 px-2 rounded-full text-xs ${getStatusStyle(report.status)}`}>
+                                  {report.status}
+                                </span>
+                              </td>
+                              <td className="py-2 sm:py-3 px-3 sm:px-6 border-b border-gray-200 text-gray-500 text-xs hidden md:table-cell">
+                                {new Date(report.createdAt).toLocaleTimeString()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="text-center py-12 sm:py-16 bg-gray-50 rounded-lg border border-gray-200">
+                <svg className="mx-auto h-8 sm:h-12 w-8 sm:w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3 className="mt-2 text-lg font-medium text-gray-900">No data available</h3>
+                <p className="mt-1 text-gray-500">No attendance records found for the selected week.</p>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
 
 export default AdminViewReportingTime;
+
