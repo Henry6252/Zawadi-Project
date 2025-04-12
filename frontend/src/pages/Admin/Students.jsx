@@ -66,7 +66,7 @@ const Students = () => {
       setFilteredStudents(response.data);
     } catch (error) {
       console.error('Error fetching students:', error);
-      toast.error('Failed to load students');
+      // Removed toast notification for fetch error
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,7 @@ const Students = () => {
       setClasses(response.data);
     } catch (error) {
       console.error('Error fetching classes:', error);
-      toast.error('Failed to load classes');
+      // Removed toast notification for fetch error
     }
   };
 
@@ -117,22 +117,36 @@ const Students = () => {
             newStudent
           );
           setStudents(students.map((student) => (student.id === editingStudent.id ? response.data : student)));
-          toast.success('Student updated successfully', { autoClose: 2000 });
+          toast.success('Student updated successfully', { 
+            autoClose: 2000,
+            position: "top-center",
+            className: "responsive-toast"
+          });
         } else {
           const response = await axios.post(
             `${import.meta.env.VITE_REACT_APP_API_URL}/api/students`, 
             newStudent
           );
           setStudents([...students, response.data]);
-          toast.success('Student added successfully', { autoClose: 2000 });
+          toast.success('Student added successfully', { 
+            autoClose: 2000,
+            position: "top-center",
+            className: "responsive-toast"
+          });
         }
         resetForm();
       } catch (error) {
         console.error('Error saving student:', error.response?.data || error.message);
-        toast.error(isEditing ? 'Failed to update student' : 'Failed to add student');
+        toast.error(isEditing ? 'Failed to update student' : 'Failed to add student', {
+          position: "top-center",
+          className: "responsive-toast"
+        });
       }
     } else {
-      toast.error('Please fill in all required fields');
+      toast.error('Please fill in all required fields', {
+        position: "top-center",
+        className: "responsive-toast"
+      });
     }
   };
 
@@ -141,10 +155,17 @@ const Students = () => {
       try {
         await axios.delete(`${import.meta.env.VITE_REACT_APP_API_URL}/api/students/${id}`);
         setStudents(students.filter((student) => student.id !== id));
-        toast.success('Student deleted successfully', { autoClose: 2000 });
+        toast.success('Student deleted successfully', { 
+          autoClose: 2000,
+          position: "top-center",
+          className: "responsive-toast"
+        });
       } catch (error) {
         console.error('Error deleting student:', error);
-        toast.error('Failed to delete student');
+        toast.error('Failed to delete student', {
+          position: "top-center",
+          className: "responsive-toast"
+        });
       }
     }
   };
@@ -189,7 +210,39 @@ const Students = () => {
   return (
     <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
       <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto">
-        <ToastContainer position="top-center" /> 
+        {/* Custom Toast Container with responsive styling */}
+        <ToastContainer 
+          position="top-center"
+          autoClose={2000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          toastClassName="responsive-toast"
+          style={{
+            width: 'auto',
+            maxWidth: '90%'
+          }}
+        />
+        
+        {/* Add custom styles for responsive toast in head */}
+        <style jsx global>{`
+          .responsive-toast {
+            font-size: 0.9rem;
+            max-width: 90vw;
+            width: auto;
+          }
+          
+          @media (min-width: 768px) {
+            .responsive-toast {
+              font-size: 1rem;
+              max-width: 500px;
+            }
+          }
+        `}</style>
         
         {/* Header */}
         <div className="mb-6 sm:mb-8">

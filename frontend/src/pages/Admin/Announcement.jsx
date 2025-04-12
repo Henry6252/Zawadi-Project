@@ -28,7 +28,7 @@ const Announcement = () => {
       setAnnouncements(response.data);
     } catch (error) {
       console.error('Error fetching announcements:', error);
-      toast.error('Could not load announcements');
+      // Removed toast notification for fetching errors
     } finally {
       setIsLoading(false);
     }
@@ -39,7 +39,7 @@ const Announcement = () => {
     try {
       setIsLoading(true);
       const token = localStorage.getItem('token');
-      const response = await axios.post(
+      await axios.post(
         `${import.meta.env.VITE_REACT_APP_API_URL}/api/announcements`,
         {
           announcement: announcement,
@@ -51,6 +51,7 @@ const Announcement = () => {
           },
         }
       );
+      // Ensure toast shows text correctly
       toast.success('Announcement published successfully');
       setAnnouncement('');
       fetchAnnouncements();
@@ -127,7 +128,23 @@ const Announcement = () => {
   return (
     <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
       <div className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto">
-        <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover />
+        {/* Fixed ToastContainer configuration */}
+        <ToastContainer 
+          position="top-center" 
+          autoClose={3000} 
+          hideProgressBar={false} 
+          newestOnTop 
+          closeOnClick 
+          pauseOnHover
+          limit={3}
+          // Removed problematic custom className and toastClassName that might hide text
+          toastClassName="rounded-md shadow-md"
+          bodyClassName="text-sm sm:text-base font-medium text-gray-800"
+          style={{
+            width: 'auto',
+            maxWidth: '90%',
+          }}
+        />
         
         {/* Header */}
         <div className="mb-6 sm:mb-8">

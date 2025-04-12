@@ -29,11 +29,11 @@ const Classes = () => {
         setClasses(response.data);
       } else {
         console.error('Error fetching classes: Invalid data format', response.data);
-        toast.error('Could not retrieve classes data');
+        // Removed toast notification for fetch errors
       }
     } catch (error) {
       console.error('Error fetching classes:', error.message);
-      toast.error('Failed to connect to the server');
+      // Removed toast notification for fetch errors
     } finally {
       setIsLoading(false);
     }
@@ -80,7 +80,25 @@ const Classes = () => {
   return (
     <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
       <div className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto">
-        <ToastContainer position="top-center" />
+        {/* Updated ToastContainer with responsive configurations */}
+        <ToastContainer 
+          position="top-center"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={true}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          className="toast-container"
+          toastClassName="toast-item"
+          bodyClassName="toast-body"
+          style={{
+            fontSize: 'clamp(0.875rem, 2vw, 1rem)', // Responsive font size
+            width: 'clamp(280px, 90%, 400px)'       // Responsive width
+          }}
+        />
         
         {/* Header */}
         <div className="mb-4 sm:mb-8">
