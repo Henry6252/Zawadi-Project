@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AdminViewReportingTime = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -65,6 +66,7 @@ const AdminViewReportingTime = () => {
 
   const fetchReports = async () => {
     setLoading(true);
+    setError(null); // Clear any previous errors
     try {
       // In a real app, you might want to add query parameters for the date range
       const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/reporting-time`);
@@ -82,7 +84,7 @@ const AdminViewReportingTime = () => {
       
       setReports(sortedReports);
     } catch (error) {
-      setError('Failed to fetch reports.');
+      setError('We encountered an issue while retrieving the attendance data. Please try again later.');
       console.error('Error fetching reports:', error);
     } finally {
       setLoading(false);
@@ -140,12 +142,17 @@ const AdminViewReportingTime = () => {
 
   const groupedReports = groupReportsByDate();
 
+  // Function to retry loading data
+  const handleRetry = () => {
+    fetchReports();
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 pl-0 sm:pl-4 md:pl-8 lg:pl-12 xl:pl-16 2xl:pl-24">
-      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+    <div className={`flex min-h-screen bg-gray-50 transition-all duration-300 ${sidebarOpen ? 'lg:pl-36' : 'pl-0'}`}>
+      <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg">
           <div className="p-4 sm:p-6 lg:p-8">
-            <div className="mb-6 sm:mb-8 lg:pl-6">
+            <div className="mb-6 sm:mb-8">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">Teacher Attendance Report</h1>
               <p className="text-gray-600">View and analyze teacher arrival and departure times</p>
             </div>
@@ -186,8 +193,20 @@ const AdminViewReportingTime = () => {
                 </div>
               </div>
             ) : error ? (
-              <div className="bg-red-50 p-4 rounded-md border border-red-200 text-red-700 text-center">
-                <p>{error}</p>
+              <div className="text-center py-8 sm:py-12 bg-gray-50 rounded-lg border border-gray-200">
+                <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <h3 className="mt-3 text-lg font-medium text-gray-900">Unable to load data</h3>
+                <p className="mt-2 text-gray-600 max-w-md mx-auto">{error}</p>
+                <div className="mt-4">
+                  <button 
+                    onClick={handleRetry}
+                    className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  >
+                    Try Again
+                  </button>
+                </div>
               </div>
             ) : Object.keys(groupedReports).length > 0 ? (
               <>
@@ -284,4 +303,3 @@ const AdminViewReportingTime = () => {
 };
 
 export default AdminViewReportingTime;
-

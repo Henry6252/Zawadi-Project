@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const Teachers = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [newTeacher, setNewTeacher] = useState({
     name: '',
     email: '',
@@ -91,12 +92,17 @@ const Teachers = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 pl-0 sm:pl-4 md:pl-10 lg:pl-12 xl:pl-16 2xl:pl-24">
-      {/* Added progressive left padding for different screen sizes */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
+      <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Teachers Management</h1>
+          <p className="text-gray-600 mt-1">Add and manage teacher information</p>
+        </div>
+        
         <div className="bg-white shadow-xl rounded-lg overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-indigo-600 to-blue-500 px-6 py-4 lg:pl-12">
+          <div className="bg-gradient-to-r from-indigo-600 to-blue-500 px-4 sm:px-6 py-4">
             <h1 className="text-xl sm:text-2xl font-bold text-white">Teachers</h1>
           </div>
           

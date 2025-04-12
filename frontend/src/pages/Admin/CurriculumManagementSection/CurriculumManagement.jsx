@@ -105,6 +105,11 @@ const CurriculumManagement = () => {
     });
   };
 
+  // Toggle sidebar function
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -114,31 +119,48 @@ const CurriculumManagement = () => {
   }
 
   return (
-    <div className={`flex flex-col transition-all duration-300 ${sidebarOpen ? 'sm:ml-18' : 'sm:ml-16'} w-full`}>
-      <div className="flex-1 p-3 md:p-5">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 space-y-3 sm:space-y-0">
-          <h2 className="text-2xl font-bold text-gray-800 sm:pl-0 md:pl-10 lg:pl-44">
-            Curriculum Management
-          </h2>
-          <div className="flex flex-col xs:flex-row w-full sm:w-auto space-y-2 xs:space-y-0 xs:space-x-2">
-            <button
-              onClick={() => setShowAllCurriculums(!showAllCurriculums)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 shadow-md"
-            >
-              {showAllCurriculums ? 'Hide Curriculums' : 'Show All Curriculums'}
-            </button>
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 shadow-md"
-            >
-              {sidebarOpen ? 'Collapse Sidebar' : 'Expand Sidebar'}
-            </button>
+    <div className={`flex min-h-screen bg-gray-50 transition-all duration-300 ${
+      sidebarOpen ? 'lg:pl-36 md:pl-24 sm:pl-4 pl-2' : 'pl-2'
+    }`}>
+      <div className="flex-1 p-3 sm:p-4 md:p-6 max-w-7xl mx-auto w-full">
+        <ToastContainer position="top-center" />
+        
+        {/* Header with toggle button for sidebar */}
+        <div className="mb-6 md:mb-8 flex justify-between items-start">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">Curriculum Management</h1>
+            <p className="text-sm md:text-base text-gray-600 mt-1">Add, edit, and manage curriculum information</p>
           </div>
+          
+          {/* Only visible on mobile and small screens */}
+          <button 
+            onClick={toggleSidebar}
+            className="lg:hidden bg-white p-2 rounded-lg shadow-sm hover:bg-gray-100"
+          >
+            {sidebarOpen ? (
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="h-6 w-6">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="h-6 w-6">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+        
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
+          <button
+            onClick={() => setShowAllCurriculums(!showAllCurriculums)}
+            className="w-full md:w-auto bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 shadow-md"
+          >
+            {showAllCurriculums ? 'Hide Curriculums' : 'Show All Curriculums'}
+          </button>
         </div>
 
-        <div className="space-y-8">
-          <div className="bg-white rounded-xl shadow-lg p-4 md:p-6">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Add New Curriculum</h3>
+        <div className="space-y-6 md:space-y-8">
+          <div className="bg-white rounded-xl shadow-md p-4 md:p-6 mb-6 md:mb-8">
+            <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Add New Curriculum</h2>
             <CurriculumForm
               fetchCurriculums={fetchCurriculums}
               classes={classes}
@@ -148,8 +170,8 @@ const CurriculumManagement = () => {
           </div>
           
           {showAllCurriculums && (
-            <div className="bg-white rounded-xl shadow-lg p-4 md:p-6 mt-6">
-              <h3 className="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Curriculum List</h3>
+            <div className="bg-white rounded-xl shadow-md p-4 md:p-6">
+              <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Curriculum List</h2>
               <CurriculumListDisplay
                 curriculums={curriculums}
                 handleDeleteCurriculum={handleDeleteCurriculum}
@@ -159,9 +181,9 @@ const CurriculumManagement = () => {
           )}
         </div>
       </div>
-      <ToastContainer limit={3} />
     </div>
   );
 };
 
 export default CurriculumManagement;
+

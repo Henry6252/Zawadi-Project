@@ -187,27 +187,27 @@ const Students = () => {
   const goToPreviousPage = () => setCurrentPage(prev => Math.max(prev - 1, 1));
 
   return (
-    <div className={`flex min-h-screen ${sidebarOpen ? 'pl-36' : ''} sm:pl-2 bg-gray-50 lg:pl-36 transition-all duration-300`}>
-      <div className="flex-1 p-6 max-w-7xl mx-auto">
+    <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
+      <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto">
         <ToastContainer position="top-center" /> 
         
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Student Management</h1>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Student Management</h1>
           <p className="text-gray-600 mt-1">Add, edit, and manage student information</p>
         </div>
         
         {/* Form Card */}
-        <div className="bg-white rounded-xl shadow-md p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 sm:mb-8">
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4 flex items-center"> 
             <FaUserGraduate className="mr-2 text-blue-600" />
             {isEditing ? 'Edit Student' : 'Add New Student'}
           </h2>
           
-          <form onSubmit={handleAddStudent} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleAddStudent} className="space-y-4 sm:space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {/* Student Info Section */}
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     <FaUser className="inline mr-2" />
@@ -271,7 +271,7 @@ const Students = () => {
               </div>
               
               {/* Parent Info Section */}
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     <FaUser className="inline mr-2" />
@@ -330,10 +330,10 @@ const Students = () => {
               </div>
             </div>
             
-            <div className="flex space-x-4 pt-4">
+            <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-3 sm:space-y-0 pt-4">
               <button
                 type="submit"
-                className="flex-1 p-3 bg-blue-600 text-white rounded-lg text-md font-medium hover:bg-blue-700 transition-colors flex items-center justify-center"
+                className="p-3 bg-blue-600 text-white rounded-lg text-md font-medium hover:bg-blue-700 transition-colors flex items-center justify-center"
               >
                 {isEditing ? 'Update Student' : 'Add Student'}
               </button>
@@ -342,7 +342,7 @@ const Students = () => {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="flex-1 p-3 bg-gray-200 text-gray-800 rounded-lg text-md font-medium hover:bg-gray-300 transition-colors"
+                  className="p-3 bg-gray-200 text-gray-800 rounded-lg text-md font-medium hover:bg-gray-300 transition-colors"
                 >
                   Cancel
                 </button>
@@ -352,9 +352,9 @@ const Students = () => {
         </div>
         
         {/* Students List with Search and Pagination */}
-        <div className="bg-white rounded-xl shadow-md p-6">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold text-gray-800 flex items-center mb-4 md:mb-0">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-800 flex items-center mb-4 md:mb-0">
               <FaUserGraduate className="mr-2 text-blue-600" />
               Students List ({filteredStudents.length} total)
             </h2>
@@ -415,9 +415,9 @@ const Students = () => {
           ) : (
             <>
               {/* Students Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {currentStudents.map((student) => (
-                  <div key={student.id} className="bg-gray-50 rounded-lg p-5 border border-gray-200 hover:shadow-md transition-shadow">
+                  <div key={student.id} className="bg-gray-50 rounded-lg p-4 sm:p-5 border border-gray-200 hover:shadow-md transition-shadow">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-medium text-lg text-gray-900">{student.name}</h3>
                       <div className="flex space-x-2">
@@ -471,7 +471,7 @@ const Students = () => {
               
               {/* Pagination Controls */}
               {filteredStudents.length > studentsPerPage && (
-                <div className="flex justify-center mt-8">
+                <div className="flex justify-center mt-6 sm:mt-8">
                   <nav className="flex items-center">
                     <button
                       onClick={goToPreviousPage}
