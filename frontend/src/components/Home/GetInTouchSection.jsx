@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { FaPhone, FaEnvelope, FaGlobe } from 'react-icons/fa';
+import { FaPhone, FaEnvelope, FaGlobe, FaMapMarkerAlt } from 'react-icons/fa';
 
 const GetInTouchSection = () => {
   const [contacts, setContacts] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const storedContacts = localStorage.getItem('contacts');
@@ -30,7 +31,7 @@ const GetInTouchSection = () => {
     try {
       await axios.delete(`${import.meta.env.VITE_REACT_APP_API_URL}/api/get-in-touch/${id}`);
       toast.success('Contact deleted successfully!');
-      fetchContacts(); // Refresh the list after deletion
+      fetchContacts();
     } catch (error) {
       toast.error('Error deleting contact');
     }
@@ -38,82 +39,137 @@ const GetInTouchSection = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
     const formData = new FormData(e.target);
     const contactData = Object.fromEntries(formData.entries());
 
     try {
       await axios.post(`${import.meta.env.VITE_REACT_APP_API_URL}/api/get-in-touch`, contactData);
       toast.success('Message sent successfully!');
-      fetchContacts(); // Refresh the list after adding a new contact
+      e.target.reset();
+      fetchContacts();
     } catch (error) {
-      toast.error('Error submitting form');
+      toast.error('Error submitting form. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <section className="flex flex-wrap items-center justify-center p-6 sm:p-8 bg-[#100D28] rounded-lg shadow-xl w-full">
-      {/* Form Section */}
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col w-full max-w-[600px] space-y-6 text-center"
-      >
-        <h2 className="text-[#CCF9FF] text-2xl font-bold">Get In Touch</h2>
-        <p className="text-gray-400 text-sm">We love to hear from you.</p>
-        <div className="flex flex-wrap gap-4">
-          <input
-            name="firstName"
-            type="text"
-            placeholder="First name"
-            required
-            className="w-full sm:w-[48%] p-2 border-b-2 border-white bg-transparent text-white focus:outline-none"
-          />
-          <input
-            name="lastName"
-            type="text"
-            placeholder="Last name"
-            required
-            className="w-full sm:w-[48%] p-2 border-b-2 border-white bg-transparent text-white focus:outline-none"
-          />
+    <section className="bg-[#100D28] rounded-xl shadow-2xl p-8 w-full">
+      <div className="container mx-auto">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-bold text-[#CCF9FF] mb-1">Get In Touch</h2>
+          <div className="w-20 h-1 bg-[#00EFFF] mx-auto mb-4"></div>
+          <p className="text-gray-300 text-base max-w-xl mx-auto">We'd love to hear from you. Send us a message!</p>
         </div>
-        <input
-          name="email"
-          type="email"
-          placeholder="Email address"
-          required
-          className="w-full p-2 border-b-2 border-white bg-transparent text-white focus:outline-none"
-        />
-        <textarea
-          name="message"
-          placeholder="Message"
-          rows="4"
-          required
-          className="w-full p-2 border-b-2 border-white bg-transparent text-white focus:outline-none"
-        ></textarea>
-        <button
-          type="submit"
-          className="bg-[#00EFFF] text-white font-bold py-3 px-6 rounded-lg hover:bg-[#00D0E0] transform hover:scale-105 transition duration-300 text-lg"
-        >
-          SUBMIT MESSAGE
-        </button>
-      </form>
-
-      {/* Contact Info Section */}
-      <div className="w-full lg:pl-40 max-w-[400px] text-center mt-8 lg:mt-0 lg:text-left">
-        <h3 className="text-[#CCF9FF] text-xl font-bold mb-4">Contact Info</h3>
-        <div className="text-gray-400 text-sm">
-          <p>Nairobi, Kenya</p>
-          <p>
-            <FaPhone className="inline mr-2" /> +254 794 203 261
-          </p>
-          <p>
-            <FaEnvelope className="inline mr-2" /> hello@zawadii.org
-          </p>
-          <p>
-            <FaGlobe className="inline mr-2" /> https://zawadii.tech
-          </p>
+        
+        <div className="flex flex-col lg:flex-row gap-10">
+          {/* Form Section - LEFT */}
+          <div className="lg:w-2/3 w-full">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <input
+                    name="firstName"
+                    type="text"
+                    placeholder="First name"
+                    required
+                    className="w-full p-4 bg-[#1A1642] border-b-2 border-[#00EFFF] rounded-t-lg text-white placeholder-gray-400 focus:outline-none focus:border-[#CCF9FF] transition duration-300"
+                  />
+                </div>
+                
+                <div>
+                  <input
+                    name="lastName"
+                    type="text"
+                    placeholder="Last name"
+                    required
+                    className="w-full p-4 bg-[#1A1642] border-b-2 border-[#00EFFF] rounded-t-lg text-white placeholder-gray-400 focus:outline-none focus:border-[#CCF9FF] transition duration-300"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="Email address"
+                  required
+                  className="w-full p-4 bg-[#1A1642] border-b-2 border-[#00EFFF] rounded-t-lg text-white placeholder-gray-400 focus:outline-none focus:border-[#CCF9FF] transition duration-300"
+                />
+              </div>
+              
+              <div>
+                <textarea
+                  name="message"
+                  placeholder="Your message"
+                  rows="5"
+                  required
+                  className="w-full p-4 bg-[#1A1642] border-b-2 border-[#00EFFF] rounded-t-lg text-white placeholder-gray-400 focus:outline-none focus:border-[#CCF9FF] transition duration-300 resize-none"
+                ></textarea>
+              </div>
+              
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-[#00EFFF] text-[#100D28] font-bold py-4 px-8 rounded-lg hover:bg-[#CCF9FF] transform hover:scale-105 transition duration-300 text-lg shadow-lg shadow-[#00EFFF]/20"
+              >
+                {isSubmitting ? "SENDING..." : "SUBMIT MESSAGE"}
+              </button>
+            </form>
+          </div>
+          
+          {/* Contact Info Section - RIGHT */}
+          <div className="lg:w-1/3 w-full bg-[#1A1642]/30 backdrop-blur-sm rounded-xl p-8">
+            <h3 className="text-2xl font-bold text-[#CCF9FF] mb-2">Contact Info</h3>
+            <div className="w-12 h-1 bg-[#00EFFF] mb-6"></div>
+            
+            <div className="space-y-6">
+              <div className="flex items-start">
+                <div className="mr-4 text-[#00EFFF]">
+                  <FaMapMarkerAlt size={22} />
+                </div>
+                <div>
+                  <p className="font-medium text-[#CCF9FF]">Our Location</p>
+                  <p className="text-gray-300 mt-1">Nairobi, Kenya</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="mr-4 text-[#00EFFF]">
+                  <FaPhone size={22} />
+                </div>
+                <div>
+                  <p className="font-medium text-[#CCF9FF]">Phone Number</p>
+                  <p className="text-gray-300 mt-1">+254 794 203 261</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="mr-4 text-[#00EFFF]">
+                  <FaEnvelope size={22} />
+                </div>
+                <div>
+                  <p className="font-medium text-[#CCF9FF]">Email Address</p>
+                  <p className="text-gray-300 mt-1">hello@zawadii.org</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="mr-4 text-[#00EFFF]">
+                  <FaGlobe size={22} />
+                </div>
+                <div>
+                  <p className="font-medium text-[#CCF9FF]">Website</p>
+                  <p className="text-gray-300 mt-1">https://zawadii.tech</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <ToastContainer />
+      <ToastContainer position="bottom-right" />
     </section>
   );
 };

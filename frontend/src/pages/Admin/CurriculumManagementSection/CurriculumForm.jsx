@@ -3,19 +3,22 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { FaPlus, FaTrash } from 'react-icons/fa';
 
-const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
+const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newCurriculum, setNewCurriculum] = useState({
     section: '',
     grade: '',
     subject: '',
     lesson: '',
-    topic: '',
-    subTopics: [''],
-    teacherId: '',
     timetable: '',
-    class_id: '',
+    subTopics: [''],
   });
+
+  const sectionOptions = [
+    'Early Years',
+    'Middle School',
+    'Junior Secondary'
+  ];
 
   const subjects = [
     'Mathematics',
@@ -35,32 +38,46 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    const { section, grade, subject, lesson, topic, subTopics, teacherId, timetable, class_id } = newCurriculum;
+    try {
+      const { section, grade, subject, lesson, timetable, subTopics } = newCurriculum;
 
-    // Filter out empty sub-topics
-    const filteredSubTopics = subTopics.filter(topic => topic.trim() !== '');
+      // Filter out empty sub-topics
+      const filteredSubTopics = subTopics.filter(topic => topic.trim() !== '');
 
-    if (subject && topic && filteredSubTopics.length > 0 && teacherId && timetable && class_id) {
-      try {
+      if (section && grade && subject) {
+        // Use apiBaseUrl passed as prop
+        const url = `${apiBaseUrl || import.meta.env.VITE_REACT_APP_API_URL || 'http://localhost:5000'}/api/curriculum-entries`;
+        
+        console.log('Submitting to URL:', url);
+        console.log('Payload:', {
+          section,
+          grade,
+          subject, 
+          lesson,
+          timetable,
+          subTopics: filteredSubTopics,
+        });
+        
         const response = await axios.post(
-          `${import.meta.env.VITE_REACT_APP_API_URL}/api/curriculum-entries`,
+          url,
           {
             section,
             grade,
             subject,
             lesson,
-            topic,
-            subTopics: filteredSubTopics,
-            teacherId,
             timetable,
-            class_id,
+            subTopics: filteredSubTopics,
           },
           {
             headers: {
               'Content-Type': 'application/json',
+              'Accept': 'application/json'
             },
+            timeout: 10000 // 10 second timeout
           }
         );
+        
+        console.log('API Response:', response);
         
         await fetchCurriculums();
         setNewCurriculum({
@@ -68,11 +85,8 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
           grade: '',
           subject: '',
           lesson: '',
-          topic: '',
-          subTopics: [''],
-          teacherId: '',
           timetable: '',
-          class_id: '',
+          subTopics: [''],
         });
         
         toast.success('Curriculum added successfully', {
@@ -80,20 +94,26 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
           position: "top-center",
           hideProgressBar: false,
         });
-      } catch (error) {
-        console.error('Error adding curriculum:', error.response?.data || error.message);
-        toast.error(error.response?.data?.message || 'Failed to add curriculum', {
+      } else {
+        toast.error('Please fill in all required fields (Section, Grade, and Subject)', {
           autoClose: 3000,
           position: "top-center",
         });
-      } finally {
-        setIsSubmitting(false);
       }
-    } else {
-      toast.error('Please fill in all required fields', {
-        autoClose: 3000,
+    } catch (error) {
+      console.error('Error adding curriculum:', error);
+      
+      // Enhanced error reporting
+      const errorMessage = error.response?.data?.message || 
+                          (error.response?.status === 404 ? 'API endpoint not found' : 
+                          (error.code === 'ECONNABORTED' ? 'Request timed out' : 
+                          'Failed to add curriculum'));
+      
+      toast.error(errorMessage, {
+        autoClose: 5000,
         position: "top-center",
       });
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -127,14 +147,20 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
     <form onSubmit={handleAddCurriculum} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Section (optional)</label>
-          <input
-            type="text"
-            placeholder="Example: A"
+          <label className="block text-sm font-medium text-gray-700 mb-1">Section <span className="text-red-500">*</span></label>
+          <select
             value={newCurriculum.section}
             onChange={(e) => setNewCurriculum({ ...newCurriculum, section: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-          />
+            required
+            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-white"
+          >
+            <option value="">Select Section</option>
+            {sectionOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
         </div>
         
         <div>
@@ -145,9 +171,9 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
             required
             className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-white"
           >
-            <option value="" disabled>Select grade</option>
-            {classes.map((classItem) => (
-              <option key={classItem.id} value={classItem.id}>
+            <option value="">Select Grade</option>
+            {Array.isArray(classes) && classes.map((classItem) => (
+              <option key={classItem.id} value={classItem.grade}>
                 {classItem.grade}
               </option>
             ))}
@@ -183,66 +209,19 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Topic <span className="text-red-500">*</span></label>
-          <input
-            type="text"
-            placeholder="Example: Algebraic Expressions"
-            value={newCurriculum.topic}
-            onChange={(e) => setNewCurriculum({ ...newCurriculum, topic: e.target.value })}
-            required
-            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Teacher <span className="text-red-500">*</span></label>
-          <select
-            value={newCurriculum.teacherId}
-            onChange={(e) => setNewCurriculum({ ...newCurriculum, teacherId: e.target.value })}
-            required
-            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-white"
-          >
-            <option value="">Select Teacher</option>
-            {teachers.map((teacher) => (
-              <option key={teacher.id} value={teacher.id}>
-                {teacher.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Timetable <span className="text-red-500">*</span></label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Timetable (optional)</label>
           <input
             type="text"
             placeholder="Example: Mon 10 AM - 12 PM"
             value={newCurriculum.timetable}
             onChange={(e) => setNewCurriculum({ ...newCurriculum, timetable: e.target.value })}
-            required
             className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
           />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Class <span className="text-red-500">*</span></label>
-          <select
-            value={newCurriculum.class_id}
-            onChange={(e) => setNewCurriculum({ ...newCurriculum, class_id: e.target.value })}
-            required
-            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-white"
-          >
-            <option value="">Select Class</option>
-            {classes.map((classItem) => (
-              <option key={classItem.id} value={classItem.id}>
-                {classItem.grade}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
       <div className="mt-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">Sub-Topics <span className="text-red-500">*</span></label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Sub-Topics</label>
         <div className="space-y-2">
           {newCurriculum.subTopics.map((subTopic, index) => (
             <div key={index} className="flex space-x-2">
@@ -251,7 +230,6 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
                 placeholder={`Sub-topic ${index + 1}`}
                 value={subTopic}
                 onChange={(e) => handleSubTopicChange(index, e.target.value)}
-                required
                 className="flex-grow p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               />
               {newCurriculum.subTopics.length > 1 && (
@@ -301,4 +279,3 @@ const CurriculumForm = ({ fetchCurriculums, classes, teachers }) => {
 };
 
 export default CurriculumForm;
-

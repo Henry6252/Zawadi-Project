@@ -133,3 +133,35 @@ export const getStudentsByClass = async (req, res) => {
     res.status(500).json({ error: 'Failed to retrieve students', details: error.message });
   }
 };
+
+
+// Add this new function to your studentControllers.js file
+
+// Get Unassigned Students (students not linked to any parent)
+export const getUnassignedStudents = async (req, res) => {
+  try {
+    let students;
+    
+    if (req.user.role === 'super-admin') {
+      // If the user is a super-admin, get all unassigned students
+      students = await Student.findAll({
+        where: {
+          parentId: null
+        }
+      });
+    } else {
+      // If the user is tied to a specific school, get unassigned students for that school
+      students = await Student.findAll({
+        where: {
+          school_id: req.school_id,
+          parentId: null
+        }
+      });
+    }
+    
+    res.json(students);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to retrieve unassigned students', details: error.message });
+  }
+};
+

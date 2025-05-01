@@ -2,98 +2,98 @@ import React, { useState, useEffect } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import AddLessonPlanForm from './AddLessonPlanForm';
 import 'react-toastify/dist/ReactToastify.css';
+import { ChevronDown, ChevronUp, Download, Book, Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 
 const LessonPlans = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [lessonPlans, setLessonPlans] = useState([]);
   const [myLessonPlans, setMyLessonPlans] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [subjects, setSubjects] = useState([]);
   const [showMyPlans, setShowMyPlans] = useState(false);
   const [showDownloadSection, setShowDownloadSection] = useState(false);
   const [selectedGrade, setSelectedGrade] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [subjects, setSubjects] = useState([]);
 
   const token = localStorage.getItem('token');
+  const apiUrl = import.meta.env.VITE_REACT_APP_API_URL;
 
   useEffect(() => {
-    const fetchLessonPlans = async () => {
+    const fetchData = async () => {
+      setIsLoading(true);
       try {
-        const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/lesson-plans`, {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-        const data = await response.json();
-        setLessonPlans(data);
+        const [lessonPlansResponse, classesResponse] = await Promise.all([
+          fetch(`${apiUrl}/api/lesson-plans`, {
+            headers: { Authorization: `Bearer ${token}` }
+          }),
+          fetch(`${apiUrl}/api/classes`, {
+            headers: { Authorization: `Bearer ${token}` }
+          })
+        ]);
+        
+        const lessonPlansData = await lessonPlansResponse.json();
+        const classesData = await classesResponse.json();
+        
+        setLessonPlans(lessonPlansData);
+        setClasses(classesData);
       } catch (error) {
-        console.error('Error fetching lesson plans:', error);
+        console.error('Error fetching data:', error);
+        toast.error('Unable to load data. Please try again later.');
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    const fetchClasses = async () => {
-      try {
-        const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/classes`, {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-        const data = await response.json();
-        setClasses(data);
-      } catch (error) {
-        console.error('Error fetching classes:', error);
-      }
-    };
-
-    fetchLessonPlans();
-    fetchClasses();
-  }, [token]);
+    fetchData();
+  }, [token, apiUrl]);
 
   const handleDelete = async (id) => {
-    try {
-      await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/lesson-plans/${id}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      setLessonPlans(lessonPlans.filter(plan => plan.id !== id));
-      setMyLessonPlans(myLessonPlans.filter(plan => plan.id !== id));
-      toast.success('Lesson plan deleted successfully!');
-    } catch (error) {
-      console.error('Error deleting lesson plan:', error);
-      toast.error('Error deleting lesson plan!');
+    if (window.confirm('Are you sure you want to delete this lesson plan?')) {
+      try {
+        await fetch(`${apiUrl}/api/lesson-plans/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        setLessonPlans(lessonPlans.filter(plan => plan.id !== id));
+        setMyLessonPlans(myLessonPlans.filter(plan => plan.id !== id));
+        toast.success('Lesson plan deleted successfully');
+      } catch (error) {
+        console.error('Error deleting lesson plan:', error);
+        toast.error('Failed to delete lesson plan');
+      }
     }
   };
 
   const handleViewMyLessonPlans = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/lesson-plans?creator=true`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+      const response = await fetch(`${apiUrl}/api/lesson-plans?creator=true`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
       const data = await response.json();
       setMyLessonPlans(data);
       setShowMyPlans(!showMyPlans);
     } catch (error) {
       console.error('Error fetching my lesson plans:', error);
+      toast.error('Failed to load your lesson plans');
     }
   };
 
   const handleDownloadSectionToggle = () => {
+    setShowDownloadSection(!showDownloadSection);
     if (showDownloadSection) {
-      setShowDownloadSection(false);
       setSubjects([]);
       setSelectedGrade(null);
-    } else {
-      setShowDownloadSection(true);
     }
   };
 
   const handleGradeSelection = (grade) => {
     setSelectedGrade(grade);
-    setSubjects({
+    
+    // Map of available subjects per grade
+    const gradeSubjects = {
       'PP 1': [
-        { subject: 'Psycomotor - term 3', link: 'https://drive.google.com/uc?export=download&id=10iUs3ugnLyHAjZ3Ij89KC7wHPaJ87rX1' }
+        { subject: 'Psychomotor - Term 3', link: 'https://drive.google.com/uc?export=download&id=10iUs3ugnLyHAjZ3Ij89KC7wHPaJ87rX1' }
       ],
       'PP 2': [
         { subject: 'Mathematics Activities - term 3', link: 'https://drive.google.com/uc?export=download&id=1wzvtYGdTNjD30b35t3azzL14_z3Gb6hG' }
@@ -168,144 +168,243 @@ const LessonPlans = () => {
       'Grade 5': [
         { subject: 'Lesson Plan Booklet', link: 'https://drive.google.com/uc?export=download&id=14O3h4981QcmbqTN5lBRWdW8GtoDEmjIZ' }
       ],
-      
-    }[grade] || []);
+    };
+    
+    setSubjects(gradeSubjects[grade] || []);
   };
 
   const grades = [
-    { grade: 'PP 1', link: '#' },
-    { grade: 'PP 2', link: '#' },
-    { grade: 'Grade 1', link: '#' },
-    { grade: 'Grade 2', link: '#' },
-    { grade: 'Grade 3', link: '#' },
-    { grade: 'Grade 4', link: '#' },
-    { grade: 'Grade 5', link: '#' },
-    { grade: 'Grade 6', link: '#' },
+    'PP 1', 'PP 2', 'Grade 1', 'Grade 2', 
+    'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'
   ];
 
   return (
-    <div className="bg-gray-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header Section */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-6">Lesson Plans Management</h1>
+    <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
+      <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto">
+        {/* Toast container with responsive styling */}
+        <ToastContainer 
+          position="top-center"
+          autoClose={3000}
+          hideProgressBar={false}
+          closeOnClick
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          className="responsive-toast"
+        />
+        
+        {/* Custom styles for responsive toast */}
+        <style jsx global>{`
+          .responsive-toast {
+            font-size: 0.9rem;
+            max-width: 90vw;
+            width: auto;
+          }
           
-          <div className="flex flex-wrap justify-end gap-4 mb-4">
+          @media (min-width: 768px) {
+            .responsive-toast {
+              font-size: 1rem;
+              max-width: 500px;
+            }
+          }
+        `}</style>
+
+        {/* Page Header */}
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Lesson Plans Management</h1>
+          <p className="text-gray-600 mt-1">Create, manage, and download curriculum-aligned lesson plans</p>
+        </div>
+        
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+          <div className="mt-4 sm:mt-0 flex flex-wrap gap-3">
             <button 
               onClick={handleViewMyLessonPlans}
-              className="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
             >
-              {showMyPlans ? 'Hide My Lesson Plans' : 'View My Lesson Plans'}
+              {showMyPlans ? (
+                <>
+                  <EyeOff className="h-4 w-4 mr-2" />
+                  Hide My Plans
+                </>
+              ) : (
+                <>
+                  <Eye className="h-4 w-4 mr-2" />
+                  View My Plans
+                </>
+              )}
             </button>
             
             <button 
               onClick={handleDownloadSectionToggle}
-              className="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
             >
-              {showDownloadSection ? 'Collapse Download Section' : 'Download Lesson Plans'}
+              {showDownloadSection ? (
+                <>
+                  <ChevronUp className="h-4 w-4 mr-2" />
+                  Hide Templates
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4 mr-2" />
+                  Download Templates
+                </>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Download Section */}
+        {/* Download Templates Section */}
         {showDownloadSection && (
-          <div className="bg-white rounded-lg shadow-md p-6 mb-8 transition-all duration-300">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Available Lesson Plans by Grade</h2>
-            
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {grades.map((gradeInfo, index) => (
-                <div 
-                  key={index}
-                  onClick={() => handleGradeSelection(gradeInfo.grade)}
-                  className={`p-4 rounded-lg cursor-pointer transition-all duration-200 border ${selectedGrade === gradeInfo.grade ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'}`}
-                >
-                  <h3 className="text-lg font-medium text-gray-800">{gradeInfo.grade}</h3>
-                  <p className="text-sm text-blue-600 mt-1">Click to view subjects</p>
-                </div>
-              ))}
+          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 sm:mb-8 transition-all duration-300">
+            <div className="px-4 py-4 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">Official Lesson Plan Templates</h2>
+              <p className="mt-1 text-sm text-gray-500">Download grade-specific curriculum-aligned templates</p>
             </div>
-          </div>
-        )}
-
-        {/* Subject List Section */}
-        {selectedGrade && (
-          <div className="bg-white rounded-lg shadow-md p-6 mb-8 animate-fadeIn">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">
-              Subjects for {selectedGrade}
-            </h2>
             
-            {subjects.length > 0 ? (
-              <div className="divide-y divide-gray-200">
-                {subjects.map((subject, index) => (
-                  <div key={index} className="py-4 first:pt-0 last:pb-0">
-                    <h4 className="text-lg font-medium text-gray-800 mb-2">{subject.subject}</h4>
-                    <a 
-                      href={subject.link} 
-                      download
-                      className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
-                      Download Lesson Plan
-                    </a>
+            <div className="p-4 sm:p-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {grades.map((grade) => (
+                  <div 
+                    key={grade}
+                    onClick={() => handleGradeSelection(grade)}
+                    className={`group p-4 rounded-lg cursor-pointer transition-all duration-200 ${
+                      selectedGrade === grade 
+                        ? 'bg-blue-50 border-2 border-blue-500' 
+                        : 'bg-gray-50 border border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-center h-10 w-10 rounded-full bg-blue-100 text-blue-600 mb-3 mx-auto group-hover:bg-blue-200">
+                      <Book className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-center text-sm font-medium text-gray-900">{grade}</h3>
+                    <p className="mt-1 text-xs text-center text-blue-600">
+                      {selectedGrade === grade ? 'Selected' : 'View subjects'}
+                    </p>
                   </div>
                 ))}
               </div>
-            ) : (
-              <p className="text-gray-500">No subjects available for this grade.</p>
-            )}
+              
+              {/* Subject List */}
+              {selectedGrade && (
+                <div className="mt-8 animate-fadeIn">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">
+                    Available templates for {selectedGrade}
+                  </h3>
+                  
+                  {subjects.length > 0 ? (
+                    <div className="space-y-4">
+                      {subjects.map((subject, index) => (
+                        <div key={index} className="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                            <h4 className="text-base font-medium text-gray-800">{subject.subject}</h4>
+                            <a 
+                              href={subject.link} 
+                              download
+                              className="mt-3 sm:mt-0 inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                            >
+                              <Download className="h-4 w-4 mr-2" />
+                              Download
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-6 text-center bg-gray-50 rounded-lg border border-gray-200">
+                      <p className="text-gray-500">No templates available for this grade yet.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
         {/* My Lesson Plans Section */}
         {showMyPlans && (
-          <div className="bg-white rounded-lg shadow-md p-6 mb-8 animate-fadeIn">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">My Lesson Plans</h2>
+          <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 sm:mb-8 animate-fadeIn">
+            <div className="px-4 py-4 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-900">My Lesson Plans</h2>
+              <p className="mt-1 text-sm text-gray-500">All lesson plans you've created</p>
+            </div>
             
-            {myLessonPlans.length > 0 ? (
-              <div className="grid gap-6 lg:grid-cols-2">
-                {myLessonPlans.map(plan => (
-                  <div key={plan.id} className="p-6 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <h3 className="text-xl font-semibold text-gray-800 mb-2">{plan.title}</h3>
-                    <div className="prose-sm mb-4">
-                      {plan.content.length > 150 ? `${plan.content.substring(0, 150)}...` : plan.content}
-                    </div>
-                    <div className="flex items-center text-sm text-gray-500 mb-4">
-                      <span className="font-medium">Class:</span>
-                      <span className="ml-2">{classes.find(c => c.id === plan.class_id)?.grade || 'Unknown'}</span>
-                    </div>
-                    <div className="flex gap-3 mt-4">
-                      <button className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors">
-                        Edit
-                      </button>
-                      <button 
-                        onClick={() => handleDelete(plan.id)}
-                        className="px-3 py-1.5 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition-colors"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-gray-500">You haven't created any lesson plans yet.</p>
-            )}
+            <div className="p-4 sm:p-6">
+              {isLoading ? (
+                <div className="flex justify-center py-8">
+                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                  <p className="mt-3 text-gray-600">Loading lesson plans...</p>
+                </div>
+              ) : myLessonPlans.length > 0 ? (
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {myLessonPlans.map(plan => {
+                    const classInfo = classes.find(c => c.id === plan.class_id);
+                    return (
+                      <div key={plan.id} className="overflow-hidden rounded-lg border border-gray-200 transition-all duration-200 hover:shadow-md">
+                        <div className="px-5 py-4 bg-gray-50 border-b border-gray-200">
+                          <h3 className="text-lg font-medium text-gray-900 truncate">{plan.title}</h3>
+                          <div className="mt-1 flex items-center">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                              {classInfo?.grade || 'Unassigned'}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="px-5 py-4">
+                          <div className="text-sm text-gray-600 line-clamp-3">
+                            {plan.content}
+                          </div>
+                        </div>
+                        
+                        <div className="px-5 py-3 bg-gray-50 border-t border-gray-200">
+                          <div className="flex justify-end space-x-2">
+                            <button className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                              <Edit2 className="h-3.5 w-3.5 mr-1.5" />
+                              Edit
+                            </button>
+                            <button 
+                              onClick={() => handleDelete(plan.id)}
+                              className="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                            >
+                              <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-8 text-center bg-gray-50 rounded-lg border border-gray-200">
+                  <Book className="h-12 w-12 mx-auto text-gray-400" />
+                  <h3 className="mt-4 text-lg font-medium text-gray-900">No lesson plans yet</h3>
+                  <p className="mt-2 text-sm text-gray-500">
+                    You haven't created any lesson plans yet. Create your first one using the form below.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Add Lesson Plan Form */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-6">Create New Lesson Plan</h2>
-          <AddLessonPlanForm 
-            classes={classes} 
-            setLessonPlans={setLessonPlans} 
-            lessonPlans={lessonPlans} 
-          />
+        {/* Create Lesson Plan Form */}
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
+          <div className="px-4 py-4 border-b border-gray-200">
+            <div className="flex items-center">
+              <Plus className="h-5 w-5 text-blue-600 mr-2" />
+              <h2 className="text-xl font-semibold text-gray-900">Create New Lesson Plan</h2>
+            </div>
+          </div>
+          
+          <div className="p-4 sm:p-6">
+            <AddLessonPlanForm 
+              classes={classes} 
+              setLessonPlans={setLessonPlans} 
+              lessonPlans={lessonPlans} 
+            />
+          </div>
         </div>
       </div>
-      <ToastContainer position="bottom-right" />
     </div>
   );
 };

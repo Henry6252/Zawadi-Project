@@ -56,3 +56,4 @@ const Teacher = sequelize.define('Teacher', {
 Teacher.belongsTo(School, { foreignKey: 'school_id' });
 
 export default Teacher;
+

@@ -18,3 +18,4 @@ router.put('/:id', auth, updateCurriculumEntry);
 router.delete('/:id', auth, deleteCurriculumEntry);
 
 export default router;
+

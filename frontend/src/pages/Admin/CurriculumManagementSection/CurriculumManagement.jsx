@@ -5,27 +5,30 @@ import 'react-toastify/dist/ReactToastify.css';
 import CurriculumForm from './CurriculumForm';
 import CurriculumListDisplay from './CurriculumList';
 
+// Define API base URL - ensure this is in your .env file or use a fallback
+const API_BASE_URL = import.meta.env.VITE_REACT_APP_API_URL || 'http://localhost:5000';
+
 const CurriculumManagement = () => {
   const [curriculums, setCurriculums] = useState([]);
-  const [subjects, setSubjects] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [teachers, setTeachers] = useState([]);
   const [showAllCurriculums, setShowAllCurriculums] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [editingCurriculum, setEditingCurriculum] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
+      setError(null);
       try {
         await Promise.all([
           fetchCurriculums(),
-          fetchSubjects(),
-          fetchClasses(),
-          fetchTeachers()
+          fetchClasses()
         ]);
       } catch (error) {
         console.error('Error fetching data:', error);
+        setError('Failed to load data. Please try again later.');
         toast.error('Failed to load data. Please try again later.');
       } finally {
         setIsLoading(false);
@@ -37,51 +40,77 @@ const CurriculumManagement = () => {
 
   const fetchCurriculums = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/curriculum-entries`);
-      setCurriculums(response.data);
-      return response.data;
+      const response = await axios.get(`${API_BASE_URL}/api/curriculum-entries`, {
+        headers: {
+          'Accept': 'application/json',
+          'Cache-Control': 'no-cache'
+        }
+      });
+      
+      if (response.data) {
+        // Process the curriculum data to ensure proper format
+        const processedData = response.data.map(curriculum => {
+          // Convert subTopics from string to array if needed
+          if (curriculum.subTopics && typeof curriculum.subTopics === 'string') {
+            try {
+              curriculum.subTopics = JSON.parse(curriculum.subTopics);
+            } catch (e) {
+              curriculum.subTopics = curriculum.subTopics.split(',').map(item => item.trim());
+            }
+          }
+          
+          // Ensure subTopics is an array
+          if (!Array.isArray(curriculum.subTopics)) {
+            curriculum.subTopics = curriculum.subTopics ? [curriculum.subTopics] : [];
+          }
+          
+          return curriculum;
+        });
+        
+        setCurriculums(processedData);
+        return processedData;
+      } else {
+        throw new Error('No data returned from curriculum API');
+      }
     } catch (error) {
       console.error('Error fetching curriculums:', error);
-      throw error;
-    }
-  };
-
-  const fetchSubjects = async () => {
-    try {
-      const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/subjects`);
-      setSubjects(response.data);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching subjects:', error);
+      toast.error(`Failed to fetch curriculums: ${error.message}`);
       throw error;
     }
   };
 
   const fetchClasses = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/classes`);
-      setClasses(response.data);
-      return response.data;
+      const response = await axios.get(`${API_BASE_URL}/api/classes`, {
+        headers: {
+          'Accept': 'application/json',
+          'Cache-Control': 'no-cache'
+        }
+      });
+      
+      if (response.data && Array.isArray(response.data)) {
+        setClasses(response.data);
+        return response.data;
+      } else {
+        console.error('Error fetching classes: Invalid data format', response.data);
+        setClasses([]);
+        return [];
+      }
     } catch (error) {
-      console.error('Error fetching classes:', error);
-      throw error;
-    }
-  };
-
-  const fetchTeachers = async () => {
-    try {
-      const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/teachers`);
-      setTeachers(response.data);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching teachers:', error);
-      throw error;
+      console.error('Error fetching classes:', error.message);
+      setClasses([]);
+      return [];
     }
   };
 
   const handleDeleteCurriculum = async (curriculumId) => {
     try {
-      await axios.delete(`${import.meta.env.VITE_REACT_APP_API_URL}/api/curriculum-entries/${curriculumId}`);
+      await axios.delete(`${API_BASE_URL}/api/curriculum-entries/${curriculumId}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      });
       await fetchCurriculums();
       toast.success('Curriculum deleted successfully', { 
         position: 'top-center', 
@@ -90,7 +119,7 @@ const CurriculumManagement = () => {
       });
     } catch (error) {
       console.error('Error deleting curriculum:', error);
-      toast.error('Failed to delete curriculum', { 
+      toast.error(`Failed to delete curriculum: ${error.message}`, { 
         position: 'top-center',
         autoClose: 3000
       });
@@ -98,11 +127,40 @@ const CurriculumManagement = () => {
   };
 
   const handleUpdateCurriculum = async (curriculumId, curriculumData) => {
-    // For future implementation
-    console.log('Updating curriculum:', curriculumId, curriculumData);
-    toast.info('Update functionality will be implemented soon!', {
-      position: 'top-center'
-    });
+    setEditingCurriculum(curriculumData);
+    // Scroll to form
+    const formElement = document.getElementById('curriculum-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingCurriculum(null);
+  };
+
+  const handleSaveUpdate = async (updatedData) => {
+    try {
+      await axios.put(`${API_BASE_URL}/api/curriculum-entries/${updatedData.id}`, updatedData, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      });
+      await fetchCurriculums();
+      toast.success('Curriculum updated successfully', { 
+        position: 'top-center', 
+        autoClose: 2000,
+        hideProgressBar: false
+      });
+      setEditingCurriculum(null);
+    } catch (error) {
+      console.error('Error updating curriculum:', error);
+      toast.error(`Failed to update curriculum: ${error.message}`, { 
+        position: 'top-center',
+        autoClose: 3000
+      });
+    }
   };
 
   // Toggle sidebar function
@@ -114,6 +172,20 @@ const CurriculumManagement = () => {
     return (
       <div className="flex justify-center items-center h-screen">
         <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center h-screen flex-col">
+        <div className="text-red-500 text-xl font-semibold mb-4">{error}</div>
+        <button 
+          onClick={() => window.location.reload()}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -159,24 +231,34 @@ const CurriculumManagement = () => {
         </div>
 
         <div className="space-y-6 md:space-y-8">
-          <div className="bg-white rounded-xl shadow-md p-4 md:p-6 mb-6 md:mb-8">
-            <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Add New Curriculum</h2>
+          <div id="curriculum-form" className="bg-white rounded-xl shadow-md p-4 md:p-6 mb-6 md:mb-8">
+            <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">
+              {editingCurriculum ? 'Update Curriculum' : 'Add New Curriculum'}
+            </h2>
             <CurriculumForm
               fetchCurriculums={fetchCurriculums}
               classes={classes}
-              subjects={subjects}
-              teachers={teachers}
+              apiBaseUrl={API_BASE_URL}
+              editingCurriculum={editingCurriculum}
+              handleCancelEdit={handleCancelEdit}
+              handleSaveUpdate={handleSaveUpdate}
             />
           </div>
           
           {showAllCurriculums && (
             <div className="bg-white rounded-xl shadow-md p-4 md:p-6">
               <h2 className="text-lg md:text-xl font-semibold text-gray-800 mb-4">Curriculum List</h2>
-              <CurriculumListDisplay
-                curriculums={curriculums}
-                handleDeleteCurriculum={handleDeleteCurriculum}
-                handleUpdateCurriculum={handleUpdateCurriculum}
-              />
+              {curriculums.length > 0 ? (
+                <CurriculumListDisplay
+                  curriculums={curriculums}
+                  handleDeleteCurriculum={handleDeleteCurriculum}
+                  handleUpdateCurriculum={handleUpdateCurriculum}
+                />
+              ) : (
+                <div className="text-center py-6">
+                  <p className="text-gray-500">No curriculums available. Add your first curriculum above.</p>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -186,4 +268,3 @@ const CurriculumManagement = () => {
 };
 
 export default CurriculumManagement;
-

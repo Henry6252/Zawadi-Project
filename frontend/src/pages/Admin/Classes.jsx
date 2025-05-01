@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { Pencil, Trash2, X, Save } from 'lucide-react';
 
 const Classes = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -10,6 +11,11 @@ const Classes = () => {
   const [classes, setClasses] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('Early Years');
   const [isLoading, setIsLoading] = useState(true);
+  const [editingClassId, setEditingClassId] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    grade: '',
+    category: ''
+  });
 
   const categories = [
     { id: 'early', name: 'Early Years', description: 'PP1 - Grade 3' },
@@ -29,11 +35,9 @@ const Classes = () => {
         setClasses(response.data);
       } else {
         console.error('Error fetching classes: Invalid data format', response.data);
-        // Removed toast notification for fetch errors
       }
     } catch (error) {
       console.error('Error fetching classes:', error.message);
-      // Removed toast notification for fetch errors
     } finally {
       setIsLoading(false);
     }
@@ -75,12 +79,58 @@ const Classes = () => {
     }
   };
 
+  const handleEditClick = (classItem) => {
+    setEditingClassId(classItem.id);
+    setEditFormData({
+      grade: classItem.grade,
+      category: classItem.category
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingClassId(null);
+    setEditFormData({
+      grade: '',
+      category: ''
+    });
+  };
+
+  const handleEditInputChange = (e) => {
+    const { name, value } = e.target;
+    setEditFormData({
+      ...editFormData,
+      [name]: value
+    });
+  };
+
+  const handleUpdateClass = async (id) => {
+    if (editFormData.grade.trim() === '') {
+      toast.warning('Class name cannot be empty');
+      return;
+    }
+    
+    try {
+      await axios.put(`${import.meta.env.VITE_REACT_APP_API_URL}/api/classes/${id}`, editFormData);
+      
+      setClasses(prevClasses => 
+        prevClasses.map(classItem => 
+          classItem.id === id ? { ...classItem, ...editFormData } : classItem
+        )
+      );
+      
+      setEditingClassId(null);
+      toast.success('Class updated successfully');
+    } catch (error) {
+      console.error('Error updating class:', error);
+      toast.error('Failed to update class');
+    }
+  };
+
   const filteredClasses = classes.filter((classItem) => classItem.category === selectedCategory);
 
   return (
     <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
       <div className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto">
-        {/* Updated ToastContainer with responsive configurations */}
         <ToastContainer 
           position="top-center"
           autoClose={3000}
@@ -95,8 +145,8 @@ const Classes = () => {
           toastClassName="toast-item"
           bodyClassName="toast-body"
           style={{
-            fontSize: 'clamp(0.875rem, 2vw, 1rem)', // Responsive font size
-            width: 'clamp(280px, 90%, 400px)'       // Responsive width
+            fontSize: 'clamp(0.875rem, 2vw, 1rem)',
+            width: 'clamp(280px, 90%, 400px)'
           }}
         />
         
@@ -189,26 +239,72 @@ const Classes = () => {
                   key={classItem.id}
                   className="hover:bg-gray-50 transition-colors"
                 >
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center p-4 sm:p-6">
-                    <div className="mb-2 sm:mb-0">
-                      <h3 className="font-medium text-gray-800">{classItem.grade}</h3>
-                      <p className="text-sm text-gray-500">{classItem.category}</p>
+                  {editingClassId === classItem.id ? (
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center p-4 sm:p-6">
+                      <div className="mb-2 sm:mb-0 flex-1">
+                        <input
+                          type="text"
+                          name="grade"
+                          value={editFormData.grade}
+                          onChange={handleEditInputChange}
+                          className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                        />
+                        <select
+                          name="category"
+                          value={editFormData.category}
+                          onChange={handleEditInputChange}
+                          className="w-full mt-2 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                        >
+                          {categories.map(cat => (
+                            <option key={cat.id} value={cat.name}>{cat.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-full transition-all"
+                          onClick={() => handleUpdateClass(classItem.id)}
+                          aria-label="Save"
+                          title="Save"
+                        >
+                          <Save size={18} />
+                        </button>
+                        <button
+                          className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-full transition-all"
+                          onClick={handleCancelEdit}
+                          aria-label="Cancel"
+                          title="Cancel"
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3 sm:gap-4">
-                      <button
-                        className="px-3 py-1 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-all"
-                        onClick={() => console.log(`Edit class with ID: ${classItem.id}`)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="px-3 py-1 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-all"
-                        onClick={() => handleDeleteClass(classItem.id, classItem.grade)}
-                      >
-                        Delete
-                      </button>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center p-4 sm:p-6">
+                      <div className="mb-2 sm:mb-0">
+                        <h3 className="font-medium text-gray-800">{classItem.grade}</h3>
+                        <p className="text-sm text-gray-500">{classItem.category}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-full transition-all"
+                          onClick={() => handleEditClick(classItem)}
+                          aria-label="Edit"
+                          title="Edit"
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-full transition-all"
+                          onClick={() => handleDeleteClass(classItem.id, classItem.grade)}
+                          aria-label="Delete"
+                          title="Delete"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -220,3 +316,4 @@ const Classes = () => {
 };
 
 export default Classes;
+

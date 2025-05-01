@@ -18,3 +18,4 @@ router.put('/:id', auth, updateClass);
 router.delete('/:id', auth, deleteClass);
 
 export default router;
+

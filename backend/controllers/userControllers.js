@@ -163,6 +163,8 @@ export const getParentStudents = async (req, res) => {
 };
 
 
+// Update the createParent function in userController.js
+
 // Create Parent by Admin
 export const createParent = async (req, res) => {
   const { username, email, password, school_id, children } = req.body;
@@ -184,22 +186,31 @@ export const createParent = async (req, res) => {
       school_id,
     });
 
-    // Validate that the students exist
+    // Validate that the students exist and are not already linked to a parent
     const studentIds = children.map(child => child.student_id);
     const students = await Student.findAll({
       where: {
         id: studentIds,
+        parentId: null // Only get students that don't have a parent assigned
       },
     });
 
-    // Check if all provided students exist
+    // Check if all provided students exist and are unassigned
     if (students.length !== studentIds.length) {
+      await user.destroy(); // Clean up by deleting the created parent user
       return res.status(404).json({
-        error: 'One or more students do not exist',
+        error: 'One or more students do not exist or are already assigned to another parent',
       });
     }
 
-    // Link the students to the parent
+    // Link the students to the parent by updating their parentId field
+    const updatePromises = students.map(student => 
+      student.update({ parentId: user.id })
+    );
+    
+    await Promise.all(updatePromises);
+
+    // Also create entries in the ParentStudent table
     const parentStudentLinks = children.map(child => ({
       parentId: user.id,
       studentId: child.student_id,

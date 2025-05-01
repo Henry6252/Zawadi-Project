@@ -108,3 +108,4 @@ export const deleteTeacher = async (req, res) => {
     res.status(500).json({ error: 'Failed to delete teacher data', details: error.message });
   }
 };
+
