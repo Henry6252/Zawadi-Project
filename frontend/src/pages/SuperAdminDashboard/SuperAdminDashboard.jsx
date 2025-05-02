@@ -1,4 +1,3 @@
-
 // SuperAdminDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -35,7 +34,17 @@ export default function SuperAdminDashboard() {
   useEffect(() => {
     fetchSchools();
     fetchDashboardStats();
-  }, []);
+    
+    // Close dropdown when clicking outside
+    const handleClickOutside = (event) => {
+      if (isUserMenuOpen && !event.target.closest('.user-menu-container')) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isUserMenuOpen]);
 
   useEffect(() => {
     // Filter schools based on active tab and search term
@@ -241,7 +250,7 @@ export default function SuperAdminDashboard() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-screen bg-gray-50 lg:pl-36 lg:pr-6">
+    <div className="flex flex-col min-h-screen bg-gray-50">
       {/* Toast Container for notifications */}
       <ToastContainer 
         position="top-center"
@@ -253,7 +262,7 @@ export default function SuperAdminDashboard() {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        toastClassName="responsive-toast"
+        toastClassName="max-w-xs mx-auto sm:max-w-sm md:max-w-md"
       />
       
       {/* Mobile overlay when sidebar is open */}
@@ -265,22 +274,23 @@ export default function SuperAdminDashboard() {
       )}
 
       {/* Sidebar - responsive positioning */}
-      <div className={`fixed inset-y-0 left-0 z-30 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 transition-transform duration-300 ease-in-out`}>
+      <div className={`fixed inset-y-0 left-0 z-30 w-64 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 transition-transform duration-300 ease-in-out`}>
         <SuperAdminSidebar onToggle={toggleSidebar} />
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col w-full lg:ml-36">
+      <div className="flex-1 lg:ml-64 transition-all duration-300">
         {/* Top Navigation */}
         <header className="bg-white shadow-sm z-10 sticky top-0">
-          <div className="flex items-center justify-between px-4 py-4">
+          <div className="flex items-center justify-between px-3 sm:px-4 py-3 sm:py-4">
             <div className="flex items-center">
               {/* Mobile menu toggle */}
               <button 
                 onClick={toggleSidebar}
-                className="mr-2 text-gray-600 lg:hidden"
+                className="mr-2 text-gray-600 lg:hidden p-1 rounded-md hover:bg-gray-100"
+                aria-label="Toggle menu"
               >
-                <Menu size={24} />
+                <Menu size={22} />
               </button>
               
               {/* Desktop search */}
@@ -290,7 +300,7 @@ export default function SuperAdminDashboard() {
                   placeholder="Search schools..." 
                   value={searchTerm}
                   onChange={handleSearch}
-                  className="bg-gray-100 text-gray-800 px-4 py-2 pl-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
+                  className="bg-gray-100 text-gray-800 px-4 py-2 pl-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 lg:w-64"
                 />
                 <Search size={16} className="absolute left-3 top-3 text-gray-500" />
               </div>
@@ -298,35 +308,37 @@ export default function SuperAdminDashboard() {
               {/* Mobile search toggle */}
               <button 
                 onClick={toggleSearch}
-                className="text-gray-600 md:hidden"
+                className="text-gray-600 md:hidden p-1 rounded-md hover:bg-gray-100"
+                aria-label="Toggle search"
               >
                 <Search size={20} />
               </button>
             </div>
             
-            <div className="flex items-center space-x-2 md:space-x-4">
-              <button className="relative p-2 text-gray-500 hover:bg-gray-100 rounded-full">
+            <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
+              <button className="relative p-1 sm:p-2 text-gray-500 hover:bg-gray-100 rounded-full" aria-label="Notifications">
                 <Bell size={20} />
-                <span className="absolute top-0 right-0 h-4 w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">3</span>
+                <span className="absolute top-0 right-0 h-3 w-3 sm:h-4 sm:w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">3</span>
               </button>
-              <div className="relative">
+              <div className="relative user-menu-container">
                 <button 
                   onClick={toggleUserMenu}
-                  className="flex items-center space-x-1 md:space-x-2 bg-gray-100 hover:bg-gray-200 px-2 md:px-3 py-2 rounded-lg"
+                  className="flex items-center space-x-1 md:space-x-2 bg-gray-100 hover:bg-gray-200 px-2 py-1 sm:px-3 sm:py-2 rounded-lg"
+                  aria-label="User menu"
                 >
-                  <div className="bg-blue-700 h-8 w-8 rounded-full flex items-center justify-center text-white">
+                  <div className="bg-blue-700 h-7 w-7 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-white">
                     <User size={16} />
                   </div>
-                  <span className="text-gray-700 font-medium hidden sm:inline">Super Admin</span>
+                  <span className="text-gray-700 text-sm font-medium hidden sm:inline">Super Admin</span>
                   <ChevronDown size={16} className="text-gray-500" />
                 </button>
                 
                 {isUserMenuOpen && (
                   <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-20">
-                    <a href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Profile</a>
-                    <a href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Settings</a>
+                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
                     <div className="border-t border-gray-200"></div>
-                    <a href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 flex items-center">
+                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
                       Logout
                     </a>
                   </div>
@@ -337,118 +349,118 @@ export default function SuperAdminDashboard() {
           
           {/* Mobile search - expandable */}
           {isSearchOpen && (
-            <div className="px-4 pb-4 md:hidden">
+            <div className="px-3 pb-3 md:hidden">
               <div className="relative">
                 <input 
                   type="text" 
                   placeholder="Search schools..." 
                   value={searchTerm}
                   onChange={handleSearch}
-                  className="bg-gray-100 text-gray-800 px-4 py-2 pl-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-full"
+                  className="bg-gray-100 text-gray-800 px-3 py-2 pl-9 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-full text-sm"
                 />
-                <Search size={16} className="absolute left-3 top-3 text-gray-500" />
+                <Search size={16} className="absolute left-3 top-2.5 text-gray-500" />
               </div>
             </div>
           )}
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 bg-gray-50">
-          <div className="mb-6 md:mb-8">
-            <h1 className="text-xl md:text-2xl font-bold text-gray-800">Super Admin Dashboard</h1>
-            <p className="text-sm md:text-base text-gray-600">Welcome back! Here's an overview of all schools and subscriptions.</p>
+        <main className="flex-1 overflow-y-auto p-3 sm:p-4 bg-gray-50">
+          <div className="mb-4 sm:mb-6">
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">Super Admin Dashboard</h1>
+            <p className="text-xs sm:text-sm text-gray-600">Welcome back! Here's an overview of all schools and subscriptions.</p>
           </div>
 
           {/* Stats Overview - responsive grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
             {/* Card 1 */}
-            <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white p-3 sm:p-4 md:p-5 rounded-lg shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Total Schools</p>
-                  <p className="text-xl md:text-2xl font-bold text-gray-800 mt-1">
+                  <p className="text-xs font-medium text-gray-500">Total Schools</p>
+                  <p className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mt-1">
                     {loading ? '...' : dashboardStats.totalSchools}
                   </p>
                 </div>
-                <div className="bg-blue-100 p-2 md:p-3 rounded-lg">
-                  <School size={20} className="text-blue-600" />
+                <div className="bg-blue-100 p-2 rounded-lg">
+                  <School size={18} className="text-blue-600" />
                 </div>
               </div>
-              <div className="mt-3 md:mt-4 flex items-center text-xs md:text-sm">
+              <div className="mt-2 sm:mt-3 flex items-center text-xs">
                 <span className="text-green-500 font-medium">+12%</span>
-                <span className="text-gray-500 ml-2">from last month</span>
+                <span className="text-gray-500 ml-1 sm:ml-2">from last month</span>
               </div>
             </div>
             
             {/* Card 2 */}
-            <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white p-3 sm:p-4 md:p-5 rounded-lg shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Active Subscriptions</p>
-                  <p className="text-xl md:text-2xl font-bold text-green-600 mt-1">
+                  <p className="text-xs font-medium text-gray-500">Active Subscriptions</p>
+                  <p className="text-lg sm:text-xl md:text-2xl font-bold text-green-600 mt-1">
                     {loading ? '...' : dashboardStats.activeSubscriptions}
                   </p>
                 </div>
-                <div className="bg-green-100 p-2 md:p-3 rounded-lg">
-                  <TrendingUp size={20} className="text-green-600" />
+                <div className="bg-green-100 p-2 rounded-lg">
+                  <TrendingUp size={18} className="text-green-600" />
                 </div>
               </div>
-              <div className="mt-3 md:mt-4 flex items-center text-xs md:text-sm">
+              <div className="mt-2 sm:mt-3 flex items-center text-xs">
                 <span className="text-green-500 font-medium">+{dashboardStats.activeTrend}%</span>
-                <span className="text-gray-500 ml-2">from last month</span>
+                <span className="text-gray-500 ml-1 sm:ml-2">from last month</span>
               </div>
             </div>
             
             {/* Card 3 */}
-            <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white p-3 sm:p-4 md:p-5 rounded-lg shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Expired Subscriptions</p>
-                  <p className="text-xl md:text-2xl font-bold text-red-500 mt-1">
+                  <p className="text-xs font-medium text-gray-500">Expired Subscriptions</p>
+                  <p className="text-lg sm:text-xl md:text-2xl font-bold text-red-500 mt-1">
                     {loading ? '...' : dashboardStats.expiredSubscriptions}
                   </p>
                 </div>
-                <div className="bg-red-100 p-2 md:p-3 rounded-lg">
-                  <Calendar size={20} className="text-red-500" />
+                <div className="bg-red-100 p-2 rounded-lg">
+                  <Calendar size={18} className="text-red-500" />
                 </div>
               </div>
-              <div className="mt-3 md:mt-4 flex items-center text-xs md:text-sm">
+              <div className="mt-2 sm:mt-3 flex items-center text-xs">
                 <span className="text-red-500 font-medium">+{dashboardStats.expiredTrend}</span>
-                <span className="text-gray-500 ml-2">from last week</span>
+                <span className="text-gray-500 ml-1 sm:ml-2">from last week</span>
               </div>
             </div>
             
             {/* Card 4 - Now with Kenyan Shillings */}
-            <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="bg-white p-3 sm:p-4 md:p-5 rounded-lg shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Total Revenue</p>
-                  <p className="text-xl md:text-2xl font-bold text-gray-800 mt-1">
+                  <p className="text-xs font-medium text-gray-500">Total Revenue</p>
+                  <p className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mt-1">
                     {loading ? '...' : formatCurrency(dashboardStats.totalRevenue)}
                   </p>
                 </div>
-                <div className="bg-blue-100 p-2 md:p-3 rounded-lg">
-                  <FileText size={20} className="text-blue-600" />
+                <div className="bg-blue-100 p-2 rounded-lg">
+                  <FileText size={18} className="text-blue-600" />
                 </div>
               </div>
-              <div className="mt-3 md:mt-4 flex items-center text-xs md:text-sm">
+              <div className="mt-2 sm:mt-3 flex items-center text-xs">
                 <span className="text-green-500 font-medium">+{dashboardStats.revenueTrend}%</span>
-                <span className="text-gray-500 ml-2">from last month</span>
+                <span className="text-gray-500 ml-1 sm:ml-2">from last month</span>
               </div>
             </div>
           </div>
 
           {/* School Management Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
             <div className="border-b border-gray-200">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4">
-                <h2 className="text-lg font-semibold text-gray-800 mb-3 sm:mb-0">School Management</h2>
-                <div className="flex items-center space-x-2">
-                  <button className="flex items-center space-x-1 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg text-sm text-gray-700">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-0">School Management</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button className="flex items-center space-x-1 bg-gray-100 hover:bg-gray-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm text-gray-700">
                     <span>Filter</span>
-                    <ChevronDown size={16} />
+                    <ChevronDown size={14} />
                   </button>
-                  <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                  <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium">
                     Add New School
                   </button>
                 </div>
@@ -457,19 +469,19 @@ export default function SuperAdminDashboard() {
               {/* Scrollable tabs for mobile */}
               <div className="flex overflow-x-auto border-b border-gray-200 scrollbar-hide">
                 <button 
-                  className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${activeTab === 'schools' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                  className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap ${activeTab === 'schools' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   onClick={() => setActiveTab('schools')}
                 >
                   All Schools
                 </button>
                 <button 
-                  className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${activeTab === 'active' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                  className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap ${activeTab === 'active' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   onClick={() => setActiveTab('active')}
                 >
                   Active
                 </button>
                 <button 
-                  className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${activeTab === 'expired' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                  className={`px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap ${activeTab === 'expired' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   onClick={() => setActiveTab('expired')}
                 >
                   Expired
@@ -479,88 +491,101 @@ export default function SuperAdminDashboard() {
             
             {/* Loading state */}
             {loading ? (
-              <div className="text-center py-20">
-                <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-                <p className="mt-4 text-gray-600">Loading schools data...</p>
+              <div className="text-center py-16">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 sm:h-10 sm:w-10 border-t-2 border-b-2 border-blue-500"></div>
+                <p className="mt-3 text-sm text-gray-600">Loading schools data...</p>
               </div>
             ) : (
               <>
                 {/* Responsive table with horizontal scroll on small screens */}
                 <div className="overflow-x-auto">
                   {filteredSchools.length === 0 ? (
-                    <div className="text-center py-16">
-                      <School size={48} className="mx-auto mb-4 text-gray-400" />
-                      <p className="text-gray-600 mb-2">No schools found</p>
-                      <p className="text-gray-500 text-sm">
+                    <div className="text-center py-12 sm:py-16">
+                      <School size={40} className="mx-auto mb-3 text-gray-400" />
+                      <p className="text-gray-600 mb-1 text-sm">No schools found</p>
+                      <p className="text-gray-500 text-xs sm:text-sm">
                         {searchTerm ? `No results matching "${searchTerm}"` : "No schools match the selected filter"}
                       </p>
                     </div>
                   ) : (
-                    <table className="w-full text-sm text-left">
-                      <thead className="bg-gray-50 text-gray-600 uppercase text-xs font-medium">
-                        <tr>
-                          <th className="px-4 md:px-6 py-3">School Name</th>
-                          <th className="px-4 md:px-6 py-3 hidden sm:table-cell">Email</th>
-                          <th className="px-4 md:px-6 py-3 hidden md:table-cell">Students</th>
-                          <th className="px-4 md:px-6 py-3 hidden lg:table-cell">Last Login</th>
-                          <th className="px-4 md:px-6 py-3 hidden sm:table-cell">Plan</th>
-                          <th className="px-4 md:px-6 py-3">Status</th>
-                          <th className="px-4 md:px-6 py-3">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {currentSchools.map((school) => (
-                          <tr key={school.id} className="border-b border-gray-200 hover:bg-gray-50">
-                            <td className="px-4 md:px-6 py-4 font-medium text-gray-800">{school.name}</td>
-                            <td className="px-4 md:px-6 py-4 text-gray-600 hidden sm:table-cell">{school.email}</td>
-                            <td className="px-4 md:px-6 py-4 text-gray-600 hidden md:table-cell">{school.students}</td>
-                            <td className="px-4 md:px-6 py-4 text-gray-600 hidden lg:table-cell">{school.lastLogin}</td>
-                            <td className="px-4 md:px-6 py-4 text-gray-600 hidden sm:table-cell">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                school.plan === 'Free' ? 'bg-gray-100 text-gray-800' :
-                                school.plan === 'Basic' ? 'bg-blue-100 text-blue-800' :
-                                school.plan === 'Standard' ? 'bg-purple-100 text-purple-800' :
-                                'bg-indigo-100 text-indigo-800'
-                              }`}>
-                                {school.plan} {school.plan !== 'Free' && `(${formatCurrency(getPlanPrice(school.plan))})`}
-                              </span>
-                            </td>
-                            <td className="px-4 md:px-6 py-4">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                school.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                              }`}>
-                                {school.status}
-                              </span>
-                            </td>
-                            <td className="px-4 md:px-6 py-4">
-                              <div className="flex space-x-2">
-                                <button 
-                                  onClick={() => handleViewSchool(school.id)}  
-                                  className="text-blue-500 hover:text-blue-700 p-1 rounded hover:bg-blue-100 transition-colors"
-                                  title="View School"
-                                >
-                                  <Eye size={18} />
-                                </button>
-                                <button 
-                                  onClick={() => handleEditSchool(school.id)}
-                                  className="text-yellow-500 hover:text-yellow-700 p-1 rounded hover:bg-yellow-100 transition-colors"
-                                  title="Edit School"
-                                >
-                                  <Edit size={18} />
-                                </button>
-                                <button 
-                                  onClick={() => handleDeleteSchool(school.id)}
-                                  className="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-100 transition-colors"
-                                  title="Delete School"
-                                >
-                                  <Trash2 size={18} />
-                                </button>
-                              </div>
-                            </td>
+                    <div className="min-w-full">
+                      <table className="w-full text-xs sm:text-sm text-left">
+                        <thead className="bg-gray-50 text-gray-600 uppercase text-xs font-medium">
+                          <tr>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">School Name</th>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 hidden sm:table-cell">Email</th>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 hidden md:table-cell">Students</th>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 hidden lg:table-cell">Last Login</th>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 hidden sm:table-cell">Plan</th>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">Status</th>
+                            <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">Actions</th>
                           </tr>
+                        </thead>
+                        <tbody>
+                          {currentSchools.map((school) => (
+                            <tr key={school.id} className="border-b border-gray-200 hover:bg-gray-50">
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 font-medium text-gray-800 truncate max-w-[120px] sm:max-w-none">
+                                {school.name}
+                              </td>
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-gray-600 hidden sm:table-cell truncate max-w-[140px] md:max-w-[200px]">
+                                {school.email}
+                              </td>
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-gray-600 hidden md:table-cell">
+                                {school.students}
+                              </td>
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-gray-600 hidden lg:table-cell">
+                                {school.lastLogin}
+                              </td>
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-gray-600 hidden sm:table-cell">
+                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ${
+                                  school.plan === 'Free' ? 'bg-gray-100 text-gray-800' :
+                                  school.plan === 'Basic' ? 'bg-blue-100 text-blue-800' :
+                                  school.plan === 'Standard' ? 'bg-purple-100 text-purple-800' :
+                                  'bg-indigo-100 text-indigo-800'
+                                }`}>
+                                  {school.plan}
+                                </span>
+                              </td>
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">
+                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ${
+                                  school.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                }`}>
+                                  {school.status}
+                                </span>
+                              </td>
+                              <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3">
+                                <div className="flex space-x-1 sm:space-x-2">
+                                  <button 
+                                    onClick={() => handleViewSchool(school.id)}  
+                                    className="text-blue-500 hover:text-blue-700 p-1 rounded hover:bg-blue-100 transition-colors"
+                                    title="View School"
+                                    aria-label="View School"
+                                  >
+                                    <Eye size={16} />
+                                  </button>
+                                  <button 
+                                    onClick={() => handleEditSchool(school.id)}
+                                    className="text-yellow-500 hover:text-yellow-700 p-1 rounded hover:bg-yellow-100 transition-colors"
+                                    title="Edit School"
+                                    aria-label="Edit School"
+                                  >
+                                    <Edit size={16} />
+                                  </button>
+                                  <button 
+                                    onClick={() => handleDeleteSchool(school.id)}
+                                    className="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-100 transition-colors"
+                                    title="Delete School"
+                                    aria-label="Delete School"
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   )}
                 </div>
               

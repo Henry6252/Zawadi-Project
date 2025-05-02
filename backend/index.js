@@ -91,7 +91,6 @@ Assessment.hasMany(Rubric, { foreignKey: 'assessment_id' });
 Rubric.belongsTo(Assessment, { foreignKey: 'assessment_id' });
 
 
-
 // Routers
 app.use('/api/users', userRouter);
 // app.use('/api/timetables', timetableRouter);

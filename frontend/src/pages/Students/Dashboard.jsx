@@ -7,13 +7,15 @@ import {
   TrendingUp, 
   Bell, 
   User,
-  BookMarked
+  BookMarked,
+  Menu
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const StudentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [currentDate] = useState(new Date());
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [studentData, setStudentData] = useState({
     assignments: 0,
     performance: 0,
@@ -287,21 +289,21 @@ const StudentDashboard = () => {
     { 
       title: 'Assignments', 
       value: pendingAssessments, 
-      icon: <BookOpen size={24} className="text-blue-600" />,
+      icon: <BookOpen size={20} className="text-blue-600" />,
       change: pendingAssessments > 0 ? `${pendingAssessments} due soon` : 'All completed',
       trend: pendingAssessments > 3 ? 'down' : 'neutral'
     },
     { 
       title: 'Performance', 
       value: formatPerformanceDisplay(studentData.performance), 
-      icon: <Award size={24} className="text-green-600" />,
+      icon: <Award size={20} className="text-green-600" />,
       change: getPerformanceStatusText(studentData.performance),
       trend: determinePerformanceTrend(studentData.performance)
     },
     { 
       title: 'Term', 
       value: typeof currentTermInfo.term === 'number' ? currentTermInfo.term : 'Holiday', 
-      icon: <CalendarIcon size={24} className="text-yellow-600" />,
+      icon: <CalendarIcon size={20} className="text-yellow-600" />,
       change: typeof currentTermInfo.term === 'number' ? 
         `${currentTermInfo.weeksLeft} weeks left` : 
         currentTermInfo.term,
@@ -310,7 +312,7 @@ const StudentDashboard = () => {
     { 
       title: 'Attendance', 
       value: `${studentData.attendance}%`, 
-      icon: <User size={24} className="text-purple-600" />,
+      icon: <User size={20} className="text-purple-600" />,
       change: studentData.attendance > 95 ? 'Excellent' : 'Good standing',
       trend: studentData.attendance > 95 ? 'up' : 'neutral'
     }
@@ -327,59 +329,102 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="flex flex-col bg-gray-50 min-h-screen">
-      {/* Header */}
-      <header className="bg-white shadow-sm p-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">CBC Student Dashboard</h1>
-        <div className="flex items-center space-x-4">
+    <div className="flex-1 bg-gray-50 min-h-screen">
+      {/* Header - Made more responsive with mobile menu */}
+      <header className="bg-white shadow-sm p-3 sm:p-4 flex items-center justify-between">
+        <div className="flex items-center">
+          <button 
+            className="mr-2 sm:hidden text-gray-600 hover:bg-gray-100 rounded-full p-1"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            <Menu size={20} />
+          </button>
+          <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 truncate">CBC Student Dashboard</h1>
+        </div>
+        <div className="flex items-center space-x-2 sm:space-x-4">
           <div className="relative">
-            <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-full">
-              <Bell size={20} />
-              <span className="absolute top-0 right-0 h-4 w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">
+            <button className="relative p-1 sm:p-2 text-gray-600 hover:bg-gray-100 rounded-full">
+              <Bell size={18} />
+              <span className="absolute top-0 right-0 h-3 w-3 sm:h-4 sm:w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center text-[10px] sm:text-xs">
                 {pendingAssessments > 0 ? pendingAssessments : 0}
               </span>
             </button>
           </div>
-          <div className="flex items-center space-x-2 bg-gray-100 p-2 rounded-lg">
-            <div className="h-8 w-8 bg-blue-600 rounded-full flex items-center justify-center text-white overflow-hidden">
-              <User size={16} />
+          <div className="flex items-center space-x-1 sm:space-x-2 bg-gray-100 p-1 sm:p-2 rounded-lg">
+            <div className="h-6 w-6 sm:h-8 sm:w-8 bg-blue-600 rounded-full flex items-center justify-center text-white overflow-hidden">
+              <User size={14} />
             </div>
-            <span className="font-medium text-gray-700">{studentProfile.name}</span>
-            <ChevronDown size={16} className="text-gray-500" />
+            <span className="text-sm sm:text-base font-medium text-gray-700 hidden xs:block">{studentProfile.name}</span>
+            <ChevronDown size={14} className="text-gray-500" />
           </div>
         </div>
       </header>
       
-      <div className="flex-1 p-4 md:p-6 space-y-6">
+      {/* Mobile Menu - Slide in from left when open on small screens */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 sm:hidden" onClick={() => setMobileMenuOpen(false)}>
+          <div className="bg-white h-full w-64 shadow-xl p-4" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col space-y-4">
+              <div className="flex items-center pb-4 border-b border-gray-200">
+                <div className="h-10 w-10 bg-blue-600 rounded-full flex items-center justify-center text-white">
+                  <User size={20} />
+                </div>
+                <div className="ml-3">
+                  <h3 className="font-medium text-gray-800">{studentProfile.name}</h3>
+                  <p className="text-sm text-gray-500">{studentProfile.grade}</p>
+                </div>
+              </div>
+              <button className="flex items-center text-left py-2 px-2 hover:bg-blue-50 rounded-lg">
+                <TrendingUp size={18} className="mr-3 text-blue-600" />
+                <span>Dashboard</span>
+              </button>
+              <button className="flex items-center text-left py-2 px-2 hover:bg-blue-50 rounded-lg">
+                <BookOpen size={18} className="mr-3 text-blue-600" />
+                <span>Assessments</span>
+              </button>
+              <button className="flex items-center text-left py-2 px-2 hover:bg-blue-50 rounded-lg">
+                <Award size={18} className="mr-3 text-blue-600" />
+                <span>Performance</span>
+              </button>
+              <button className="flex items-center text-left py-2 px-2 hover:bg-blue-50 rounded-lg">
+                <CalendarIcon size={18} className="mr-3 text-blue-600" />
+                <span>Calendar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      <div className="flex-1 p-3 md:p-5 lg:p-6 space-y-4 md:space-y-6">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+            <div className="animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-t-2 border-b-2 border-blue-500"></div>
           </div>
         ) : (
           <>
-            {/* Overview Section */}
-            <section className="mb-6">
-              <h2 className="text-xl font-bold mb-4 text-gray-800 flex items-center">
-                <TrendingUp size={20} className="mr-2 text-blue-600" />
+            {/* Overview Section - Optimized for small screens */}
+            <section className="mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-gray-800 flex items-center">
+                <TrendingUp size={18} className="mr-2 text-blue-600" />
                 Overview
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {overviewCards.map((item, index) => (
                   <div
                     key={index}
-                    className="bg-white shadow-sm rounded-xl p-5 hover:shadow-md transition-shadow duration-300"
+                    className="bg-white shadow-sm rounded-xl p-3 sm:p-4 lg:p-5 hover:shadow-md transition-shadow duration-300"
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="text-sm font-medium text-gray-500">{item.title}</p>
-                        <p className="text-2xl font-bold text-gray-800 mt-1">{item.value}</p>
+                        <p className="text-xs sm:text-sm font-medium text-gray-500">{item.title}</p>
+                        <p className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mt-1">{item.value}</p>
                       </div>
-                      <div className="bg-blue-50 p-3 rounded-lg">
+                      <div className="bg-blue-50 p-2 sm:p-3 rounded-lg">
                         {item.icon}
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center">
-                      <span className={`text-sm font-medium ${
+                    <div className="mt-2 sm:mt-4 flex items-center">
+                      <span className={`text-xs sm:text-sm font-medium ${
                         item.trend === 'up' ? 'text-green-600' : 
                         item.trend === 'down' ? 'text-red-600' : 
                         'text-gray-600'
@@ -392,30 +437,30 @@ const StudentDashboard = () => {
               </div>
             </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-              {/* Student Profile */}
-              <section className="bg-white shadow-sm rounded-xl p-5">
-                <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
-                  <User size={18} className="mr-2 text-blue-600" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6">
+              {/* Student Profile - Adjusted for better small screen layout */}
+              <section className="bg-white shadow-sm rounded-xl p-4 sm:p-5">
+                <h2 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-gray-800 flex items-center">
+                  <User size={16} className="mr-2 text-blue-600" />
                   Student Profile
                 </h2>
                 <div className="flex flex-col items-center">
-                  <div className="h-24 w-24 rounded-full bg-blue-100 overflow-hidden mb-4 flex items-center justify-center text-blue-600 text-2xl font-bold border-2 border-blue-200">
+                  <div className="h-16 w-16 sm:h-20 sm:w-20 lg:h-24 lg:w-24 rounded-full bg-blue-100 overflow-hidden mb-3 sm:mb-4 flex items-center justify-center text-blue-600 text-xl font-bold border-2 border-blue-200">
                     {studentProfile.name.split(' ').map(name => name.charAt(0)).join('').toUpperCase().substring(0, 2)}
                   </div>
-                  <h3 className="text-xl font-bold text-gray-800">{studentProfile.name}</h3>
-                  <p className="text-gray-600">Class: {studentProfile.grade}</p>
-                  <p className="text-gray-600">Roll No: {studentProfile.rollNumber}</p>
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-800">{studentProfile.name}</h3>
+                  <p className="text-sm sm:text-base text-gray-600">Class: {studentProfile.grade}</p>
+                  <p className="text-sm sm:text-base text-gray-600">Roll No: {studentProfile.rollNumber}</p>
                   
-                  <div className="w-full mt-4 pt-4 border-t border-gray-100">
+                  <div className="w-full mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-gray-100">
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="bg-blue-50 p-3 rounded-lg text-center">
-                        <p className="text-sm text-gray-600">Attendance</p>
-                        <p className="text-lg font-bold text-blue-600">{studentData.attendance}%</p>
+                      <div className="bg-blue-50 p-2 sm:p-3 rounded-lg text-center">
+                        <p className="text-xs sm:text-sm text-gray-600">Attendance</p>
+                        <p className="text-sm sm:text-base lg:text-lg font-bold text-blue-600">{studentData.attendance}%</p>
                       </div>
-                      <div className="bg-green-50 p-3 rounded-lg text-center">
-                        <p className="text-sm text-gray-600">Overall Performance</p>
-                        <p className="text-lg font-bold text-green-600">
+                      <div className="bg-green-50 p-2 sm:p-3 rounded-lg text-center">
+                        <p className="text-xs sm:text-sm text-gray-600">Overall</p>
+                        <p className="text-sm sm:text-base lg:text-lg font-bold text-green-600">
                           {studentData.performance ? `${studentData.performance}%` : 'N/A'}
                         </p>
                       </div>
@@ -424,25 +469,25 @@ const StudentDashboard = () => {
                 </div>
               </section>
 
-              {/* Academic Performance */}
-              <section className="bg-white shadow-sm rounded-xl p-5 lg:col-span-2">
-                <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
-                  <Award size={18} className="mr-2 text-blue-600" />
+              {/* Academic Performance - Responsive adjustments */}
+              <section className="bg-white shadow-sm rounded-xl p-4 sm:p-5 lg:col-span-2">
+                <h2 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-gray-800 flex items-center">
+                  <Award size={16} className="mr-2 text-blue-600" />
                   Academic Performance
                 </h2>
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {getSubjectPerformance().map((item, index) => (
                     <div key={index}>
                       <div className="flex justify-between items-center mb-1">
-                        <span className="text-sm font-medium text-gray-700">{item.subject}</span>
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-xs sm:text-sm font-medium text-gray-700">{item.subject}</span>
+                        <span className="text-xs sm:text-sm font-medium text-gray-700">
                           {item.hasData ? `${item.performance}%` : 'No data yet'}
                         </span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="w-full bg-gray-200 rounded-full h-1.5 sm:h-2">
                         {item.hasData ? (
                           <div 
-                            className={`h-2 rounded-full ${
+                            className={`h-1.5 sm:h-2 rounded-full ${
                               item.performance >= 90 ? 'bg-green-600' : 
                               item.performance >= 75 ? 'bg-blue-600' : 
                               item.performance >= 60 ? 'bg-yellow-600' : 
@@ -451,42 +496,42 @@ const StudentDashboard = () => {
                             style={{ width: `${item.performance}%` }}
                           ></div>
                         ) : (
-                          <div className="h-2 rounded-full bg-gray-300 w-full"></div>
+                          <div className="h-1.5 sm:h-2 rounded-full bg-gray-300 w-full"></div>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="mt-6 text-center">
+                <div className="mt-4 sm:mt-6 text-center">
                   <button 
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm flex items-center mx-auto"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm flex items-center mx-auto"
                     onClick={() => navigate('/student/performance')}
                   >
-                    <BookMarked size={16} className="mr-2" />
+                    <BookMarked size={14} className="mr-1.5 sm:mr-2" />
                     View Detailed Report
                   </button>
                 </div>
               </section>
             </div>
 
-            {/* Recent Assessments Section */}
-            <section className="bg-white shadow-sm rounded-xl p-5 mb-6">
-              <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
-                <BookOpen size={18} className="mr-2 text-blue-600" />
+            {/* Recent Assessments Section - Made responsive for mobile viewing */}
+            <section className="bg-white shadow-sm rounded-xl p-4 sm:p-5 mb-4 sm:mb-6">
+              <h2 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-gray-800 flex items-center">
+                <BookOpen size={16} className="mr-2 text-blue-600" />
                 Recent Assessments
               </h2>
               
               {performanceData.assessments.length > 0 ? (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                        <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                        <th className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        <th className="hidden md:table-cell px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
+                        <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
@@ -509,21 +554,27 @@ const StudentDashboard = () => {
                         }
                         
                         return (
-                          <tr key={index}>
-                            <td className="px-4 py-4 text-sm text-gray-900">{assessment.title}</td>
-                            <td className="px-4 py-4 text-sm text-gray-900">{assessment.subject}</td>
-                            <td className="px-4 py-4 text-sm text-gray-900">{assessment.assessmentType}</td>
-                            <td className="px-4 py-4 text-sm text-gray-900">
+                          <tr key={index} className="hover:bg-gray-50">
+                            <td className="px-2 sm:px-4 py-2 sm:py-4 text-xs sm:text-sm text-gray-900 font-medium">{assessment.title}</td>
+                            <td className="px-2 sm:px-4 py-2 sm:py-4 text-xs sm:text-sm text-gray-900">{assessment.subject}</td>
+                            <td className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-4 text-xs sm:text-sm text-gray-900">{assessment.assessmentType}</td>
+                            <td className="hidden md:table-cell px-2 sm:px-4 py-2 sm:py-4 text-xs sm:text-sm text-gray-900">
                               {assessment.dueDate ? new Date(assessment.dueDate).toLocaleDateString() : 'N/A'}
                             </td>
-                            <td className="px-4 py-4 text-sm text-gray-900">
+                            <td className="px-2 sm:px-4 py-2 sm:py-4 text-xs sm:text-sm text-gray-900">
                               {assessment.obtainedMarks !== undefined 
-                                ? `${assessment.obtainedMarks}/${assessment.totalMarks} ${percentage !== null ? `(${percentage}%)` : ''}`
+                                ? (
+                                  <span className="hidden sm:inline">{`${assessment.obtainedMarks}/${assessment.totalMarks}`}</span>
+                                )
+                                : ''
+                              }
+                              {assessment.obtainedMarks !== undefined 
+                                ? <span>{percentage !== null ? `${percentage}%` : ''}</span>
                                 : 'N/A'
                               }
                             </td>
-                            <td className="px-4 py-4 text-sm">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor}`}>
+                            <td className="px-2 sm:px-4 py-2 sm:py-4 text-xs sm:text-sm">
+                              <span className={`px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full text-xs font-medium ${statusColor}`}>
                                 {status}
                               </span>
                             </td>
@@ -534,12 +585,13 @@ const StudentDashboard = () => {
                   </table>
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
+                <div className="text-center py-6 sm:py-8 text-gray-500">
                   No assessment data available
                 </div>
               )}
               
-              <div className="mt-4 text-right">
+              <div className="mt-3 sm:mt-4 text-right">
+                
                 <button 
                   className="text-blue-600 hover:text-blue-800 text-sm font-medium"
                   onClick={() => navigate('/student/assessments')}
