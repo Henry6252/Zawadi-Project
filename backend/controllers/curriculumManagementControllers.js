@@ -71,7 +71,7 @@ export const updateCurriculumEntry = async (req, res) => {
         subject,
         lesson,
         timetable,
-        subTopics, // Handle subTopics
+        subTopics,
       });
       res.json({ message: 'Curriculum entry updated successfully' });
     } else {

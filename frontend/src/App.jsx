@@ -82,6 +82,8 @@ import SuperAdminSidebar from './pages/SuperAdminDashboard/Sidebar.jsx';
 import StudentSidebar from './pages/Students/Sidebar.jsx';
 import AdminSidebar from './pages/Admin/Sidebar.jsx';
 
+import ContactSupport from './components/ContactSupport.jsx';
+
 import Layout from './Layout';
 
 // Axios interceptor setup
@@ -98,8 +100,9 @@ const App = () => {
         <Route path="/admin-signin" element={<AdminSignIn />} />
         <Route path="/parent-signin" element={<ParentSignIn />} />
         <Route path="/teacher-signin" element={<TeacherSignIn />} />
+        <Route path="/teacher-signin" element={<TeacherSignIn />} />
 
-        <Route path="/our-partner-schools" element={<OurPartnerSchools />} />
+        <Route path="/contact-us" element={<ContactSupport/>} />
 
         <Route path="/admin/*" element={<ProtectedRoute roles={['admin', 'super-admin']}><AdminLayout /></ProtectedRoute>} />
         <Route path="/teacher/*" element={<ProtectedRoute roles={['teacher', 'super-admin']}><TeacherLayout /></ProtectedRoute>} />

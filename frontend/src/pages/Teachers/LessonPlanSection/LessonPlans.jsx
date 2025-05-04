@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import AddLessonPlanForm from './AddLessonPlanForm';
 import 'react-toastify/dist/ReactToastify.css';
-import { ChevronDown, ChevronUp, Download, Book, Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, ChevronUp, Download, Book, Plus, Edit2, Trash2, Eye, EyeOff, Info } from 'lucide-react';
 
 const LessonPlans = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -14,6 +14,8 @@ const LessonPlans = () => {
   const [selectedGrade, setSelectedGrade] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [subjects, setSubjects] = useState([]);
+  const [selectedLessonPlan, setSelectedLessonPlan] = useState(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
 
   const token = localStorage.getItem('token');
   const apiUrl = import.meta.env.VITE_REACT_APP_API_URL;
@@ -173,6 +175,42 @@ const LessonPlans = () => {
     setSubjects(gradeSubjects[grade] || []);
   };
 
+  const handleEdit = (plan) => {
+    setSelectedLessonPlan(plan);
+    // Scroll to the form section
+    const formElement = document.getElementById("lessonPlanForm");
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleViewDetails = (plan) => {
+    setSelectedLessonPlan(plan);
+    setShowDetailModal(true);
+  };
+
+  const handleCloseDetailModal = () => {
+    setShowDetailModal(false);
+  };
+
+  const clearSelectedLessonPlan = () => {
+    setSelectedLessonPlan(null);
+  };
+
+  const fetchSingleLessonPlan = async (id) => {
+    try {
+      const response = await fetch(`${apiUrl}/api/lesson-plans/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('Error fetching lesson plan details:', error);
+      toast.error('Failed to load lesson plan details');
+      return null;
+    }
+  };
+
   const grades = [
     'PP 1', 'PP 2', 'Grade 1', 'Grade 2', 
     'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'
@@ -206,6 +244,38 @@ const LessonPlans = () => {
               font-size: 1rem;
               max-width: 500px;
             }
+          }
+          
+          .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+          }
+          
+          .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            max-width: 90%;
+            width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+          }
+          
+          .animate-fadeIn {
+            animation: fadeIn 0.3s ease-in-out;
+          }
+          
+          @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
           }
         `}</style>
 
@@ -357,7 +427,17 @@ const LessonPlans = () => {
                         
                         <div className="px-5 py-3 bg-gray-50 border-t border-gray-200">
                           <div className="flex justify-end space-x-2">
-                            <button className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <button 
+                              onClick={() => handleViewDetails(plan)}
+                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            >
+                              <Info className="h-3.5 w-3.5 mr-1.5" />
+                              View
+                            </button>
+                            <button 
+                              onClick={() => handleEdit(plan)}
+                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            >
                               <Edit2 className="h-3.5 w-3.5 mr-1.5" />
                               Edit
                             </button>
@@ -387,12 +467,28 @@ const LessonPlans = () => {
           </div>
         )}
 
-        {/* Create Lesson Plan Form */}
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
+        {/* Create/Edit Lesson Plan Form */}
+        <div id="lessonPlanForm" className="bg-white rounded-xl shadow-md p-4 sm:p-6">
           <div className="px-4 py-4 border-b border-gray-200">
-            <div className="flex items-center">
-              <Plus className="h-5 w-5 text-blue-600 mr-2" />
-              <h2 className="text-xl font-semibold text-gray-900">Create New Lesson Plan</h2>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                {selectedLessonPlan ? (
+                  <Edit2 className="h-5 w-5 text-blue-600 mr-2" />
+                ) : (
+                  <Plus className="h-5 w-5 text-blue-600 mr-2" />
+                )}
+                <h2 className="text-xl font-semibold text-gray-900">
+                  {selectedLessonPlan ? 'Edit Lesson Plan' : 'Create New Lesson Plan'}
+                </h2>
+              </div>
+              {selectedLessonPlan && (
+                <button
+                  onClick={clearSelectedLessonPlan}
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  Cancel Edit
+                </button>
+              )}
             </div>
           </div>
           
@@ -400,11 +496,76 @@ const LessonPlans = () => {
             <AddLessonPlanForm 
               classes={classes} 
               setLessonPlans={setLessonPlans} 
-              lessonPlans={lessonPlans} 
+              lessonPlans={lessonPlans}
+              selectedLessonPlan={selectedLessonPlan}
+              setSelectedLessonPlan={setSelectedLessonPlan}
+              setMyLessonPlans={setMyLessonPlans}
+              myLessonPlans={myLessonPlans}
             />
           </div>
         </div>
       </div>
+
+      {/* Lesson Plan Detail Modal */}
+      {showDetailModal && selectedLessonPlan && (
+        <div className="modal-backdrop" onClick={handleCloseDetailModal}>
+          <div className="modal-content animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
+              <h2 className="text-2xl font-bold text-gray-800">{selectedLessonPlan.title}</h2>
+              <button 
+                onClick={handleCloseDetailModal}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="mb-4">
+              <div className="flex items-center mb-4">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                  {classes.find(c => c.id === selectedLessonPlan.class_id)?.grade || 'Unassigned'}
+                </span>
+                <span className="ml-4 text-sm text-gray-500">
+                  Created: {new Date(selectedLessonPlan.createdAt).toLocaleDateString()}
+                </span>
+                {selectedLessonPlan.updatedAt !== selectedLessonPlan.createdAt && (
+                  <span className="ml-4 text-sm text-gray-500">
+                    Updated: {new Date(selectedLessonPlan.updatedAt).toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+              
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-medium text-gray-900 mb-3">Lesson Content:</h3>
+                <div className="prose text-gray-700 whitespace-pre-wrap">
+                  {selectedLessonPlan.content}
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex justify-end mt-6 pt-4 border-t border-gray-200">
+              <button
+                onClick={() => {
+                  handleEdit(selectedLessonPlan);
+                  handleCloseDetailModal();
+                }}
+                className="inline-flex items-center px-4 py-2 mr-4 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              >
+                <Edit2 className="h-4 w-4 mr-2" />
+                Edit
+              </button>
+              <button
+                onClick={handleCloseDetailModal}
+                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

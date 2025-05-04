@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BsGraphUp, BsCalendar, BsGear } from 'react-icons/bs';
+import { BsGraphUp, BsCalendar, BsGear, BsQuestionCircle } from 'react-icons/bs';
 import {
   FaBookOpen,
   FaClipboardList,
@@ -9,8 +9,11 @@ import {
   FaTasks,
   FaChartLine,
   FaBook,
+  FaWhatsapp,
+  FaEnvelope,
+  FaHeadset,
 } from 'react-icons/fa';
-import { MdOutlineAssessment, MdMenu, MdClose } from 'react-icons/md';
+import { MdOutlineAssessment, MdMenu, MdClose, MdHelp } from 'react-icons/md';
 import bg1 from '../../assets/bg1.png';
 
 const TeacherSidebar = () => {
@@ -33,6 +36,8 @@ const TeacherSidebar = () => {
       category: "Student Management",
       items: [
         { path: '/teacher/enter-assessments-marks', icon: <MdOutlineAssessment />, label: 'Enter Assessments Marks' },
+        { path: '/teacher/assessments', icon: <FaUserCheck />, label: 'Enter Assessments' },
+        { path: '/teacher/enter-marks', icon: <FaUserCheck />, label: 'Enter Assessment 2' },
         { path: '/teacher/attendance', icon: <FaUserCheck />, label: 'Student Attendance' },
         { path: '/teacher/assignments', icon: <FaTasks />, label: 'Assignments' },
         { path: '/teacher/performance-tracking', icon: <FaChartLine />, label: 'Performance Tracking' },
@@ -50,6 +55,12 @@ const TeacherSidebar = () => {
       category: "Account",
       items: [
         { path: '/teacher/settings', icon: <BsGear />, label: 'Settings' },
+      ]
+    },
+    {
+      category: "Support & Help",
+      items: [
+        { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
       ]
     }
   ];

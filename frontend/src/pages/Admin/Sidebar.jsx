@@ -9,7 +9,8 @@ import {
   FaUserCog, 
   FaChalkboardTeacher,
   FaCalendarCheck,
-  FaGraduationCap
+  FaGraduationCap,
+  FaHeadset
 } from 'react-icons/fa';
 import { MdSettings, MdMenu, MdClose, MdSchool, MdAdminPanelSettings } from 'react-icons/md';
 import bg1 from '../../assets/bg1.png';
@@ -29,18 +30,18 @@ const AdminSidebar = () => {
       ]
     },
     {
+      category: "Academic Setup",
+      items: [
+        { path: '/admin/classes', icon: <MdSchool />, label: 'Add Classes' },
+        { path: '/admin/curriculum-management', icon: <FaBookOpen />, label: 'Curriculum Management' },
+      ]
+    },
+    {
       category: "User Management",
       items: [
         { path: '/admin/students', icon: <FaGraduationCap />, label: 'Add Students' },
         { path: '/admin/teachers', icon: <FaChalkboardTeacher />, label: 'Add Teachers' },
         { path: '/admin/teacher-attendance', icon: <FaCalendarCheck />, label: 'Teacher Attendance' },
-      ]
-    },
-    {
-      category: "Academic Setup",
-      items: [
-        { path: '/admin/classes', icon: <MdSchool />, label: 'Add Classes' },
-        { path: '/admin/curriculum-management', icon: <FaBookOpen />, label: 'Curriculum Management' },
       ]
     },
     {
@@ -54,7 +55,13 @@ const AdminSidebar = () => {
       items: [
         { path: '/admin/settings', icon: <MdAdminPanelSettings />, label: 'Settings' },
       ]
-    }
+    },
+        {
+          category: "Support & Help",
+          items: [
+            { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
+          ]
+        }
   ];
 
   return (

@@ -25,11 +25,11 @@ const FormativeAssessment = sequelize.define('formative_assessments', {
   },
   admission_number: {
     type: DataTypes.STRING(255),
-    allowNull: false,
+    allowNull: true,
   },
   subject: {
     type: DataTypes.STRING(255),
-    allowNull: false,
+    allowNull: true,
   },
   topic: {
     type: DataTypes.STRING(255),

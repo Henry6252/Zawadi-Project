@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import { FaPlus, FaTrash } from 'react-icons/fa';
+import { FaPlus, FaTrash, FaTimes } from 'react-icons/fa';
 
-const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
+const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes, editingCurriculum, handleCancelEdit, handleSaveUpdate }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newCurriculum, setNewCurriculum] = useState({
     section: '',
@@ -13,6 +13,31 @@ const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
     timetable: '',
     subTopics: [''],
   });
+
+  // Add useEffect to handle when editingCurriculum changes
+  useEffect(() => {
+    if (editingCurriculum) {
+      // Ensure subTopics is an array
+      const subTopics = Array.isArray(editingCurriculum.subTopics) 
+        ? editingCurriculum.subTopics 
+        : (editingCurriculum.subTopics ? [editingCurriculum.subTopics] : ['']);
+      
+      setNewCurriculum({
+        ...editingCurriculum,
+        subTopics: subTopics.length ? subTopics : ['']
+      });
+    } else {
+      // Reset form when not editing
+      setNewCurriculum({
+        section: '',
+        grade: '',
+        subject: '',
+        lesson: '',
+        timetable: '',
+        subTopics: [''],
+      });
+    }
+  }, [editingCurriculum]);
 
   const sectionOptions = [
     'Early Years',
@@ -31,10 +56,22 @@ const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
     'Islamic Religious Education (IRE)',
     'Hindu Religious Education (HRE)',
     'Physical and Health Education',
-    'Life Skills Education'
+    'Life Skills Education',
+    'Art and Craft',
+    'Music',
+    'Agriculture',
+    'Home Science',
+    'Computer Science',
+    'Business Studies',
+    'Pre-technical Studies',
+    'Indigenous Languages',
+    'Foreign Languages (French, German, Chinese)',
+    'Performing Arts',
+    'Health Education',
+    'Environmental Activities'
   ];
 
-  const handleAddCurriculum = async (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     
@@ -45,55 +82,63 @@ const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
       const filteredSubTopics = subTopics.filter(topic => topic.trim() !== '');
 
       if (section && grade && subject) {
-        // Use apiBaseUrl passed as prop
-        const url = `${apiBaseUrl || import.meta.env.VITE_REACT_APP_API_URL || 'http://localhost:5000'}/api/curriculum-entries`;
-        
-        console.log('Submitting to URL:', url);
-        console.log('Payload:', {
-          section,
-          grade,
-          subject, 
-          lesson,
-          timetable,
-          subTopics: filteredSubTopics,
-        });
-        
-        const response = await axios.post(
-          url,
-          {
+        if (editingCurriculum) {
+          // Update existing curriculum
+          await handleSaveUpdate({
+            ...newCurriculum,
+            subTopics: filteredSubTopics,
+          });
+        } else {
+          // Create new curriculum
+          const url = `${apiBaseUrl || import.meta.env.VITE_REACT_APP_API_URL || 'http://localhost:5000'}/api/curriculum-entries`;
+          
+          console.log('Submitting to URL:', url);
+          console.log('Payload:', {
             section,
             grade,
-            subject,
+            subject, 
             lesson,
             timetable,
             subTopics: filteredSubTopics,
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
+          });
+          
+          const response = await axios.post(
+            url,
+            {
+              section,
+              grade,
+              subject,
+              lesson,
+              timetable,
+              subTopics: filteredSubTopics,
             },
-            timeout: 10000 // 10 second timeout
-          }
-        );
-        
-        console.log('API Response:', response);
-        
-        await fetchCurriculums();
-        setNewCurriculum({
-          section: '',
-          grade: '',
-          subject: '',
-          lesson: '',
-          timetable: '',
-          subTopics: [''],
-        });
-        
-        toast.success('Curriculum added successfully', {
-          autoClose: 2000,
-          position: "top-center",
-          hideProgressBar: false,
-        });
+            {
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              timeout: 10000 // 10 second timeout
+            }
+          );
+          
+          console.log('API Response:', response);
+          
+          await fetchCurriculums();
+          setNewCurriculum({
+            section: '',
+            grade: '',
+            subject: '',
+            lesson: '',
+            timetable: '',
+            subTopics: [''],
+          });
+          
+          toast.success('Curriculum added successfully', {
+            autoClose: 2000,
+            position: "top-center",
+            hideProgressBar: false,
+          });
+        }
       } else {
         toast.error('Please fill in all required fields (Section, Grade, and Subject)', {
           autoClose: 3000,
@@ -101,13 +146,13 @@ const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
         });
       }
     } catch (error) {
-      console.error('Error adding curriculum:', error);
+      console.error('Error processing curriculum:', error);
       
       // Enhanced error reporting
       const errorMessage = error.response?.data?.message || 
                           (error.response?.status === 404 ? 'API endpoint not found' : 
                           (error.code === 'ECONNABORTED' ? 'Request timed out' : 
-                          'Failed to add curriculum'));
+                          'Failed to process curriculum'));
       
       toast.error(errorMessage, {
         autoClose: 5000,
@@ -144,7 +189,22 @@ const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
   };
 
   return (
-    <form onSubmit={handleAddCurriculum} className="space-y-4">
+    <form onSubmit={handleFormSubmit} className="space-y-4">
+      {editingCurriculum && (
+        <div className="mb-4 flex justify-between items-center bg-blue-50 p-3 rounded-lg">
+          <div className="font-medium text-blue-800">
+            Editing curriculum: {editingCurriculum.subject} {editingCurriculum.lesson && `- ${editingCurriculum.lesson}`}
+          </div>
+          <button 
+            type="button" 
+            onClick={handleCancelEdit}
+            className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
+          >
+            <FaTimes className="mr-1" /> Cancel Edit
+          </button>
+        </div>
+      )}
+      
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Section <span className="text-red-500">*</span></label>
@@ -266,7 +326,7 @@ const CurriculumForm = ({ fetchCurriculums, apiBaseUrl, classes }) => {
               Processing...
             </div>
           ) : (
-            'Add Curriculum'
+            editingCurriculum ? 'Update Curriculum' : 'Add Curriculum'
           )}
         </button>
       </div>

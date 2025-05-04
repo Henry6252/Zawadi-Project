@@ -7,6 +7,7 @@ import { FaUser, FaClock, FaCalendarCheck } from 'react-icons/fa';
 const ReportingTime = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [teacherName, setTeacherName] = useState('');
+  const [teacherId, setTeacherId] = useState(''); // Added teacherId state
   const [arrivalTime, setArrivalTime] = useState('');
   const [departureTime, setDepartureTime] = useState('');
   const [session, setSession] = useState('');
@@ -18,11 +19,14 @@ const ReportingTime = () => {
     const fetchTeachers = async () => {
       setIsLoading(true);
       try {
-        const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/teachers`);
+        const response = await axios.get(`${import.meta.env.VITE_REACT_APP_API_URL}/api/teachers`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        });
         setTeacherNames(response.data);
       } catch (error) {
         console.error('Error fetching teachers:', error);
-        // Don't show toast on initial load
       } finally {
         setIsLoading(false);
       }
@@ -39,15 +43,22 @@ const ReportingTime = () => {
     const reportData = {
       teacherName,
       arrivalTime,
-      departureTime,
+      departureTime: departureTime || null, // Handle empty departure time
       session,
       status: getStatus(arrivalTime),
+      teacherId: teacherId || null, // Include teacherId in the request
     };
 
     try {
       const response = await axios.post(
         `${import.meta.env.VITE_REACT_APP_API_URL}/api/reporting-time`, 
-        reportData
+        reportData,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        }
       );
       toast.success('Attendance report submitted successfully!', { 
         autoClose: 2000,
@@ -57,12 +68,13 @@ const ReportingTime = () => {
       console.log('Report Submitted:', response.data);
       // Reset form fields after successful submission
       setTeacherName('');
+      setTeacherId('');
       setArrivalTime('');
       setDepartureTime('');
       setSession('');
     } catch (error) {
       console.error('Error submitting report:', error);
-      toast.error('Failed to submit attendance report. Please try again.', {
+      toast.error(`Failed to submit attendance report: ${error.response?.data?.error || 'Unknown error'}`, {
         position: "top-center",
         className: "responsive-toast"
       });
@@ -72,9 +84,16 @@ const ReportingTime = () => {
   };
 
   const getStatus = (time) => {
+    if (!time) return '';
     if (time >= '08:00') return 'Late';
     if (time >= '07:30' && time < '08:00') return 'On Time';
     return 'Early';
+  };
+
+  const handleTeacherChange = (e) => {
+    const selectedTeacher = teacherNames.find(teacher => teacher.name === e.target.value);
+    setTeacherName(e.target.value);
+    setTeacherId(selectedTeacher?.id || null);
   };
 
   const StatusBadge = ({ time }) => {
@@ -153,7 +172,7 @@ const ReportingTime = () => {
                   </label>
                   <select
                     value={teacherName}
-                    onChange={(e) => setTeacherName(e.target.value)}
+                    onChange={handleTeacherChange}
                     required
                     className="w-full p-3 bg-white border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                     disabled={isLoading || teacherNames.length === 0}

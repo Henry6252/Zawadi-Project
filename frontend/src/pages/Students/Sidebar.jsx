@@ -12,6 +12,7 @@ import {
   FaChartLine,
   FaGraduationCap,
   FaFileAlt,
+  FaHeadset
 } from 'react-icons/fa';
 import { MdClose, MdMenu } from 'react-icons/md';
 import bg1 from '../../assets/bg1.png';
@@ -60,7 +61,13 @@ const StudentSidebar = () => {
       items: [
         { path: '/student/settings', icon: <FaCog />, label: 'Profile' },
       ]
-    }
+    },
+        {
+          category: "Support & Help",
+          items: [
+            { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
+          ]
+        }
   ];
 
   return (

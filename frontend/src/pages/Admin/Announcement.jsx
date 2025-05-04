@@ -6,11 +6,26 @@ import 'react-toastify/dist/ReactToastify.css';
 const Announcement = () => {
   const [announcement, setAnnouncement] = useState('');
   const [announcements, setAnnouncements] = useState([]);
-  const [selectedSection, setSelectedSection] = useState('Early Years');
+  const [selectedSection, setSelectedSection] = useState('Early Years (Grades K-2)');
   const [isLoading, setIsLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState('');
+  const [editSection, setEditSection] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  // Section definitions with grade information
+  const sections = [
+    { value: 'All Parents', label: 'All Parents (Entire School)', color: 'purple' },
+    { value: 'Early Years', label: 'Early Years (Grades K-2)', color: 'green' },
+    { value: 'Middle School', label: 'Middle School (Grades 3-5)', color: 'blue' },
+    { value: 'Junior Secondary', label: 'Junior Secondary (Grades 6-8)', color: 'orange' }
+  ];
+
+  // Get section label and color by value
+  const getSectionInfo = (sectionValue) => {
+    return sections.find(section => section.value === sectionValue) || 
+      { label: sectionValue, color: 'gray' };
+  };
 
   useEffect(() => {
     fetchAnnouncements();
@@ -28,7 +43,6 @@ const Announcement = () => {
       setAnnouncements(response.data);
     } catch (error) {
       console.error('Error fetching announcements:', error);
-      // Removed toast notification for fetching errors
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +57,7 @@ const Announcement = () => {
         `${import.meta.env.VITE_REACT_APP_API_URL}/api/announcements`,
         {
           announcement: announcement,
-          section: selectedSection,
+          section: selectedSection.split(' (')[0], // Extract section name without grade info
         },
         {
           headers: {
@@ -51,7 +65,6 @@ const Announcement = () => {
           },
         }
       );
-      // Ensure toast shows text correctly
       toast.success('Announcement published successfully');
       setAnnouncement('');
       fetchAnnouncements();
@@ -87,11 +100,13 @@ const Announcement = () => {
   const startEditing = (announcement) => {
     setEditingId(announcement.id);
     setEditText(announcement.announcement);
+    setEditSection(announcement.section);
   };
 
   const cancelEditing = () => {
     setEditingId(null);
     setEditText('');
+    setEditSection('');
   };
 
   const saveEdit = async (id) => {
@@ -102,6 +117,7 @@ const Announcement = () => {
         `${import.meta.env.VITE_REACT_APP_API_URL}/api/announcements/${id}`,
         {
           announcement: editText,
+          section: editSection,
         },
         {
           headers: {
@@ -125,10 +141,29 @@ const Announcement = () => {
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
+  // Get badge color based on section
+  const getBadgeClasses = (section) => {
+    const sectionInfo = getSectionInfo(section);
+    
+    const baseClasses = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium";
+    
+    switch(sectionInfo.color) {
+      case 'purple':
+        return `${baseClasses} bg-purple-100 text-purple-800`;
+      case 'green':
+        return `${baseClasses} bg-green-100 text-green-800`;
+      case 'blue':
+        return `${baseClasses} bg-blue-100 text-blue-800`;
+      case 'orange':
+        return `${baseClasses} bg-orange-100 text-orange-800`;
+      default:
+        return `${baseClasses} bg-gray-100 text-gray-800`;
+    }
+  };
+
   return (
     <div className={`flex min-h-screen ${sidebarOpen ? 'lg:pl-36' : ''} transition-all duration-300`}>
       <div className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto">
-        {/* Fixed ToastContainer configuration */}
         <ToastContainer 
           position="top-center" 
           autoClose={3000} 
@@ -137,7 +172,6 @@ const Announcement = () => {
           closeOnClick 
           pauseOnHover
           limit={3}
-          // Removed problematic custom className and toastClassName that might hide text
           toastClassName="rounded-md shadow-md"
           bodyClassName="text-sm sm:text-base font-medium text-gray-800"
           style={{
@@ -174,11 +208,15 @@ const Announcement = () => {
                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
                   required
                 >
-                  <option value="All Parents">All Parents</option>
-                  <option value="Early Years">Early Years</option>
-                  <option value="Middle School">Middle School</option>
-                  <option value="Junior Secondary">Junior Secondary</option>
+                  {sections.map(section => (
+                    <option key={section.value} value={section.label}>
+                      {section.label}
+                    </option>
+                  ))}
                 </select>
+                <div className="mt-1 text-xs text-gray-500">
+                  Parents will see which grade levels this announcement applies to.
+                </div>
               </div>
               
               <div>
@@ -251,6 +289,23 @@ const Announcement = () => {
                   <div key={announcement.id} className="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow transition-shadow duration-200">
                     {editingId === announcement.id ? (
                       <div className="space-y-3">
+                        <div>
+                          <label htmlFor="editSection" className="block text-xs font-medium text-gray-700 mb-1">
+                            Target Audience
+                          </label>
+                          <select
+                            id="editSection"
+                            value={editSection}
+                            onChange={(e) => setEditSection(e.target.value)}
+                            className="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          >
+                            {sections.map(section => (
+                              <option key={section.value} value={section.value}>
+                                {section.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                         <textarea
                           value={editText}
                           onChange={(e) => setEditText(e.target.value)}
@@ -275,8 +330,8 @@ const Announcement = () => {
                     ) : (
                       <>
                         <div className="flex justify-between items-start flex-wrap gap-2">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            {announcement.section}
+                          <span className={getBadgeClasses(announcement.section)}>
+                            {getSectionInfo(announcement.section).label}
                           </span>
                           <div className="text-xs text-gray-500">
                             {announcement.createdAt && formatDate(announcement.createdAt)}

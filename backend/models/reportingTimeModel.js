@@ -16,7 +16,7 @@ const ReportingTime = sequelize.define('ReportingTime', {
   },
   departureTime: {
     type: DataTypes.TIME,
-    allowNull: false,
+    allowNull: true, // Making this optional
   },
   session: {
     type: DataTypes.ENUM('Morning', 'Evening'),
@@ -36,10 +36,10 @@ const ReportingTime = sequelize.define('ReportingTime', {
   },
   teacherId: {
     type: DataTypes.INTEGER,
-    allowNull: true,
+    allowNull: true, // Making this optional
     references: {
       model: Teacher,
-      key: 'id', 
+      key: 'id',
     },
   },
 });

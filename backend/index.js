@@ -109,6 +109,7 @@ app.use('/api/formative-teacher-assessments', teacherFormativeAssessmentRouter);
 app.use('/api/gradebook', teacherGradeBookRoutes);
 app.use('/api/termly-gradebook-reports', termlyReportsRouter);
 
+//has formtive and summative bakend codes
 app.use('/api/entered-marks', enteredMarksRouter);
 app.use('/api/attendance', attendanceRouter);
 app.use('/api/communications', communicationRouter);

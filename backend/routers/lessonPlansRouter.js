@@ -11,6 +11,7 @@ import auth from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Change routes to match what frontend is calling: /api/lessonplans
 router.post('/', auth, createLessonPlan);
 router.get('/', auth, getAllLessonPlans);
 router.get('/:id', auth, getLessonPlanById);

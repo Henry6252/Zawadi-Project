@@ -9,7 +9,6 @@ import {
   FaUserPlus,
   FaChalkboardTeacher,
   FaUserFriends,
-  FaClipboardCheck,
   FaCog,
   FaBookOpen,
   FaBook,
@@ -67,12 +66,6 @@ const SuperAdminSidebar = ({ onToggle }) => {
         { path: '/super-admin/add-admin', icon: <FaUsersCog />, label: 'Add Admin' },
         { path: '/super-admin/add-teachers', icon: <FaChalkboardTeacher />, label: 'Add Teachers' },
         { path: '/super-admin/add-parents', icon: <FaUserFriends />, label: 'Add Parents' },
-      ]
-    },
-    {
-      category: "Assessment",
-      items: [
-        { path: '/super-admin/schools-assessments', icon: <FaClipboardCheck />, label: 'School Assessments' },
       ]
     },
     {

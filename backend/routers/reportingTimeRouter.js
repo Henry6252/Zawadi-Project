@@ -11,4 +11,3 @@ router.put('/:id',auth , updateReport);
 router.delete('/:id',auth , deleteReport);
 
 export default router;
- 

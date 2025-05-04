@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Sparkles, AlertCircle } from 'lucide-react';
+import { BookOpen, Sparkles, AlertCircle, Save, Plus } from 'lucide-react';
 
-const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
-  const [newLessonPlan, setNewLessonPlan] = useState({
+const AddLessonPlanForm = ({ 
+  classes, 
+  setLessonPlans, 
+  lessonPlans, 
+  selectedLessonPlan,
+  setSelectedLessonPlan,
+  setMyLessonPlans,
+  myLessonPlans
+}) => {
+  const [formData, setFormData] = useState({
     title: '',
     content: '',
     class_id: ''
@@ -14,10 +22,32 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
   const [errors, setErrors] = useState({});
   
   const navigate = useNavigate();
+  const apiUrl = import.meta.env.VITE_REACT_APP_API_URL;
+  const token = localStorage.getItem('token');
+
+  // Effect to populate form when selectedLessonPlan changes
+  useEffect(() => {
+    if (selectedLessonPlan) {
+      setFormData({
+        title: selectedLessonPlan.title || '',
+        content: selectedLessonPlan.content || '',
+        class_id: selectedLessonPlan.class_id || ''
+      });
+    } else {
+      // Reset form when not editing
+      setFormData({
+        title: '',
+        content: '',
+        class_id: ''
+      });
+    }
+    // Clear any previous errors
+    setErrors({});
+  }, [selectedLessonPlan]);
 
   const validateForm = () => {
     const validationErrors = {};
-    const { title, content, class_id } = newLessonPlan;
+    const { title, content, class_id } = formData;
     
     if (!title.trim()) validationErrors.title = 'Title is required';
     if (!content.trim()) validationErrors.content = 'Content is required';
@@ -27,7 +57,23 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
     return Object.keys(validationErrors).length === 0;
   };
 
-  const handleAddLessonPlan = async (e) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+    
+    // Clear error for this field if it exists
+    if (errors[name]) {
+      setErrors({
+        ...errors,
+        [name]: ''
+      });
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!validateForm()) {
@@ -39,34 +85,82 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
     }
 
     setIsSubmitting(true);
+    
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_REACT_APP_API_URL}/api/lessonplans`, 
-        newLessonPlan, 
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          },
+      if (selectedLessonPlan) {
+        // Update existing lesson plan
+        const response = await axios.put(
+          `${apiUrl}/api/lesson-plans/${selectedLessonPlan.id}`, 
+          formData, 
+          {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+          }
+        );
+        
+        // Update lesson plans state with the updated lesson plan
+        const updatedLessonPlans = lessonPlans.map(plan => 
+          plan.id === selectedLessonPlan.id ? { ...plan, ...formData } : plan
+        );
+        setLessonPlans(updatedLessonPlans);
+        
+        // Update myLessonPlans too if it exists
+        if (myLessonPlans?.length > 0) {
+          const updatedMyPlans = myLessonPlans.map(plan => 
+            plan.id === selectedLessonPlan.id ? { ...plan, ...formData } : plan
+          );
+          setMyLessonPlans(updatedMyPlans);
         }
-      );
+        
+        // Clear selected lesson plan
+        setSelectedLessonPlan(null);
+        
+        toast.success('Lesson plan updated successfully', {
+          position: "top-center",
+          autoClose: 2000,
+          className: "responsive-toast"
+        });
+      } else {
+        // Create new lesson plan
+        const response = await axios.post(
+          `${apiUrl}/api/lesson-plans`, 
+          formData, 
+          {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+          }
+        );
+        
+        // Add new lesson plan to state
+        setLessonPlans([...lessonPlans, response.data]);
+        
+        // Add to myLessonPlans too if it exists
+        if (myLessonPlans?.length >= 0) {
+          setMyLessonPlans([...myLessonPlans, response.data]);
+        }
+        
+        toast.success('Lesson plan created successfully', {
+          position: "top-center",
+          autoClose: 2000,
+          className: "responsive-toast"
+        });
+      }
       
-      setLessonPlans([...lessonPlans, response.data]);
-      setNewLessonPlan({
+      // Reset form
+      setFormData({
         title: '',
         content: '',
         class_id: ''
       });
       setErrors({});
       
-      toast.success('Lesson plan created successfully', {
-        position: "top-center",
-        autoClose: 2000,
-        className: "responsive-toast"
-      });
     } catch (error) {
-      console.error('Error adding lesson plan:', error.response?.data || error.message);
-      toast.error('Failed to create lesson plan', {
+      console.error('Error with lesson plan:', error.response?.data || error.message);
+      toast.error(selectedLessonPlan ? 'Failed to update lesson plan' : 'Failed to create lesson plan', {
         position: "top-center",
         className: "responsive-toast"
       });
@@ -80,7 +174,7 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
   };
 
   return (
-    <form onSubmit={handleAddLessonPlan} className="space-y-4 sm:space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
       <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
         {/* Lesson Title */}
         <div className="space-y-2">
@@ -93,13 +187,11 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
             </div>
             <input
               id="title"
+              name="title"
               type="text"
               placeholder="Enter a descriptive title"
-              value={newLessonPlan.title}
-              onChange={(e) => {
-                setNewLessonPlan({ ...newLessonPlan, title: e.target.value });
-                if (errors.title) setErrors({ ...errors, title: '' });
-              }}
+              value={formData.title}
+              onChange={handleInputChange}
               className={`block w-full pl-10 pr-3 py-2 sm:text-sm border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                 errors.title ? 'border-red-300 text-red-900 placeholder-red-300' : 'border-gray-300'
               }`}
@@ -115,16 +207,14 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
         
         {/* Class Selection */}
         <div className="space-y-2">
-          <label htmlFor="class" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="class_id" className="block text-sm font-medium text-gray-700">
             Class <span className="text-red-500">*</span>
           </label>
           <select
-            id="class"
-            value={newLessonPlan.class_id}
-            onChange={(e) => {
-              setNewLessonPlan({ ...newLessonPlan, class_id: e.target.value });
-              if (errors.class_id) setErrors({ ...errors, class_id: '' });
-            }}
+            id="class_id"
+            name="class_id"
+            value={formData.class_id}
+            onChange={handleInputChange}
             className={`block w-full py-2 pl-3 pr-10 sm:text-sm border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
               errors.class_id ? 'border-red-300 text-red-900' : 'border-gray-300'
             } bg-white`}
@@ -152,12 +242,10 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
         </label>
         <textarea
           id="content"
+          name="content"
           placeholder="Include lesson objectives, activities, resources, assessment strategies..."
-          value={newLessonPlan.content}
-          onChange={(e) => {
-            setNewLessonPlan({ ...newLessonPlan, content: e.target.value });
-            if (errors.content) setErrors({ ...errors, content: '' });
-          }}
+          value={formData.content}
+          onChange={handleInputChange}
           rows={6}
           className={`block w-full py-2 px-3 sm:text-sm border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
             errors.content ? 'border-red-300 text-red-900 placeholder-red-300' : 'border-gray-300'
@@ -188,10 +276,22 @@ const AddLessonPlanForm = ({ classes, setLessonPlans, lessonPlans }) => {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              Creating...
+              {selectedLessonPlan ? 'Updating...' : 'Creating...'}
             </>
           ) : (
-            'Create Lesson Plan'
+            <>
+              {selectedLessonPlan ? (
+                <>
+                  <Save className="h-5 w-5 mr-2" />
+                  Update Lesson Plan
+                </>
+              ) : (
+                <>
+                  <Plus className="h-5 w-5 mr-2" />
+                  Create Lesson Plan
+                </>
+              )}
+            </>
           )}
         </button>
         

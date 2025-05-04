@@ -127,11 +127,49 @@ const CurriculumManagement = () => {
   };
 
   const handleUpdateCurriculum = async (curriculumId, curriculumData) => {
-    setEditingCurriculum(curriculumData);
-    // Scroll to form
-    const formElement = document.getElementById('curriculum-form');
-    if (formElement) {
-      formElement.scrollIntoView({ behavior: 'smooth' });
+    // If we receive just the ID, fetch the full data first
+    try {
+      let curriculumToEdit = curriculumData;
+      
+      // If we don't have all the data we need, fetch it
+      if (!curriculumToEdit || !curriculumToEdit.subject) {
+        const response = await axios.get(`${API_BASE_URL}/api/curriculum-entries/${curriculumId}`, {
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+        
+        if (response.data) {
+          curriculumToEdit = response.data;
+        }
+      }
+      
+      // Process subTopics to ensure it's an array
+      if (curriculumToEdit.subTopics && typeof curriculumToEdit.subTopics === 'string') {
+        try {
+          curriculumToEdit.subTopics = JSON.parse(curriculumToEdit.subTopics);
+        } catch (e) {
+          curriculumToEdit.subTopics = curriculumToEdit.subTopics.split(',').map(item => item.trim());
+        }
+      }
+      
+      if (!Array.isArray(curriculumToEdit.subTopics)) {
+        curriculumToEdit.subTopics = curriculumToEdit.subTopics ? [curriculumToEdit.subTopics] : [];
+      }
+      
+      setEditingCurriculum(curriculumToEdit);
+      
+      // Scroll to form
+      const formElement = document.getElementById('curriculum-form');
+      if (formElement) {
+        formElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    } catch (error) {
+      console.error('Error preparing curriculum for edit:', error);
+      toast.error('Failed to prepare curriculum for editing', {
+        position: 'top-center',
+        autoClose: 3000
+      });
     }
   };
 

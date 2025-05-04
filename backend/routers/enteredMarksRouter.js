@@ -4,7 +4,10 @@ import {
   createSummativeAssessment,
   getAllFormativeAssessments,
   getAllSummativeAssessments,
-} from '../controllers/enteredMarksControllers.js'
+  updateAssessment,
+  deleteAssessment,
+  getAssessmentById
+} from '../controllers/enteredMarksControllers.js';
 import auth from '../middleware/auth.js';
 
 const router = express.Router();
@@ -17,4 +20,9 @@ router.get('/formative', auth, getAllFormativeAssessments);
 router.post('/summative', auth, createSummativeAssessment);
 router.get('/summative', auth, getAllSummativeAssessments);
 
-export default router
+// Generic Assessment operations (works for both types)
+router.get('/:id', auth, getAssessmentById);
+router.put('/:id', auth, updateAssessment);
+router.delete('/:id', auth, deleteAssessment);
+
+export default router;
