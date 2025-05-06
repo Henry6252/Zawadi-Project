@@ -118,3 +118,4 @@ export const deleteTermlyReport = async (req, res) => {
     res.status(500).json({ message: 'Failed to delete report', error: error.message });
   }
 };
+

@@ -5,7 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import TeacherSidebar from './Sidebar';
-import { FaCalendarAlt, FaBullhorn, FaUserGraduate, FaClipboardList, FaChalkboardTeacher, FaEnvelope, FaTimes } from 'react-icons/fa';
+import { FaCalendarAlt, FaBullhorn, FaUserGraduate, FaClipboardList, FaChalkboardTeacher, FaEnvelope, FaTimes, FaExclamationTriangle } from 'react-icons/fa';
 
 const Announcement = () => {
   const [announcements, setAnnouncements] = useState([]);
@@ -272,6 +272,20 @@ const Announcement = () => {
               </div>
             </div>
 
+            {/* Development Notice Banner */}
+            <div className="bg-amber-50 border-l-4 border-amber-500 p-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <FaExclamationTriangle className="h-5 w-5 text-amber-500" />
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-amber-700">
+                    <strong>Feature in Development:</strong> This announcement feature is not yet fully developed. You can continue to test it or close this dialog by clicking the "X" button or "Cancel" button below.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="p-6">
               <div className="mb-4">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -366,4 +380,3 @@ const Announcement = () => {
 };
 
 export default Announcement;
-

@@ -15,4 +15,3 @@ router.put('/:id',auth , updateTermlyReport);
 router.delete('/:id',auth , deleteTermlyReport);
 
 export default router;
-

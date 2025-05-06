@@ -13,3 +13,4 @@ router.get('/',auth , getGradeBookEntries);
 router.delete('/:id',auth , deleteGradeBookEntry);
 
 export default router;
+
