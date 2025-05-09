@@ -43,8 +43,8 @@ import Rubric from './models/rubricModel.js';
 import termlyReportsRouter from './routers/termlyReportsRouter.js';
 import chatRouter from './routers/chatRouter.js';
 
- 
-dotenv.config(); 
+
+dotenv.config();
 
 const app = express();
 const PORT = config.port;
@@ -127,6 +127,7 @@ app.use('/api/summative-assessments', assessments);
 app.use('/api/allassessments', allassessmentRouter);
 app.use('/api/reporting-time', reportingTimeRouter);
 app.use('/api/chat', chatRouter);
+
 
 // Sync database
 sequelize.sync()

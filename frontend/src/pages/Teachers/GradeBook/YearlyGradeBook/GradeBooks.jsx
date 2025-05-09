@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { FaBook, FaUser, FaUserGraduate, FaCalendarAlt, FaPlus, FaPencilAlt, FaSave, FaFileAlt, FaSchool, FaClipboardList, FaSearch } from 'react-icons/fa';
+import { FaBook, FaUser, FaClipboardCheck , FaUserGraduate, FaCalendarAlt, FaPlus, FaPencilAlt, FaSave, FaFileAlt, FaSchool, FaClipboardList, FaSearch } from 'react-icons/fa';
 import axios from 'axios';
 
 const TeachersGradeBook = () => {
@@ -567,11 +567,11 @@ const TeachersGradeBook = () => {
           </div>
 
           {/* Submit Button */}
-          <div className="mt-6">
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <button 
               onClick={handleSubmit}
               disabled={submitting}
-              className={`px-5 py-2.5 ${submitting ? 'bg-green-400' : 'bg-green-600 hover:bg-green-700'} text-white rounded-lg font-medium transition-colors flex items-center`}
+              className={`px-5 py-2.5 ${submitting ? 'bg-green-400' : 'bg-green-600 hover:bg-green-700'} text-white rounded-lg font-medium transition-colors flex items-center justify-center`}
             >
               {submitting ? (
                 <>
@@ -584,6 +584,12 @@ const TeachersGradeBook = () => {
                 </>
               )}
             </button>
+            <a 
+              href="/teacher/yearly-report-list"
+              className="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center justify-center border border-gray-300"
+            >
+              <FaClipboardCheck className="mr-2" /> Yearly Grade Book List
+            </a>
           </div>
         </div>
       </div>

@@ -20,7 +20,7 @@ const AssessmentForm = ({
   assessmentType, 
   editMode, 
   editingMarkId, 
-  resetForm, 
+  resetForm,
   fetchAssessments,
   selectedMark
 }) => {

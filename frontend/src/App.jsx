@@ -68,13 +68,16 @@ import SchoolAssessmentsStudents from './pages/SuperAdminDashboard/SchoolAssessm
 import AllSummativeAssessments from './pages/Teachers/AssessmentsSection/FetchSummativeAssessment.jsx';
 import AllFormativAssessments from './pages/Teachers/AssessmentsSection/FetchFormativeAssessment.jsx';
 import PerformanceTracking from './pages/Teachers/PerformanceTracking.jsx';
-import GradeBooks from './pages/Teachers/GradeBook/GradeBooks.jsx';
+import GradeBooks from './pages/Teachers/GradeBook/YearlyGradeBook/GradeBooks.jsx';
+import YearlyReportList from './pages/Teachers/GradeBook/YearlyGradeBook/YearlyReportList.jsx';
+
 import ResourceCenter from './pages/Teachers/ResourceCenter.jsx';
 
 import StudentGradeBook from './pages/Students/StudentGradeBook.jsx';
 import StudentPerformanceTracking from './pages/Students/StudentPerformaceTracking.jsx';
 import YearlyGradeBook from './pages/Students/YearlyReport.jsx';
-import TermlyGradeBooks from './pages/Teachers/GradeBook/TermlyGradeBooks.jsx';
+import TermlyGradeBooks from './pages/Teachers/GradeBook/TermlyGradeBook/TermlyGradeBooks.jsx';
+import TermlyReportList from './pages/Teachers/GradeBook/TermlyGradeBook/TermlyReportList.jsx';
 import OurPartnerSchools from './components/Home/OurPartnerSchools.jsx'
 
 import TeacherSidebar from "./pages/Teachers/Sidebar.jsx";
@@ -156,6 +159,8 @@ const App = () => {
         <Route path="/teacher/gradebook"element={<Layout><GradeBooks /></Layout>}/>
         <Route path="/teacher/resource-center"element={<Layout><ResourceCenter/></Layout>}/>
         <Route path="/teacher/monthly-report-form"element={<Layout><TermlyGradeBooks/></Layout>}/>
+        <Route path="/teacher/termly-report-list"element={<Layout><TermlyReportList/></Layout>}/>
+        <Route path="/teacher/yearly-report-list"element={<Layout><YearlyReportList/></Layout>}/>
 
 
 

@@ -963,16 +963,23 @@ const TermlyGradeBooks = () => {
           </button>
         </div>
         
-        {/* Submit Button */}
-        <div className="mb-6">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center justify-center"
-          >
-            <FaClipboard className="mr-2" /> Submit Grade Book
-          </button>
-        </div>
+{/* Navigation Buttons */}
+<div className="flex flex-wrap items-center gap-3 mb-6">
+  <button
+    type="button"
+    onClick={handleSubmit}
+    className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center justify-center"
+  >
+    <FaClipboard className="mr-2" /> Submit Grade Book
+  </button>
+  
+  <a 
+    href="/teacher/termly-report-list"
+    className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center justify-center border border-gray-300"
+  >
+    <FaClipboardCheck className="mr-2" /> Termly Grade Book List
+  </a>
+</div>
       </div>
     </div>
   );
