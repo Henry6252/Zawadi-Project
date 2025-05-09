@@ -42,8 +42,8 @@ const StudentSidebar = () => {
     {
       category: "Performance",
       items: [
-        { path: '/student/grades', icon: <FaClipboard />, label: 'Grades' },
-        { path: '/student/student-grades', icon: <FaGraduationCap />, label: 'Student Marks' },
+        // { path: '/student/grades', icon: <FaClipboard />, label: 'Grades' },
+        // { path: '/student/student-grades', icon: <FaGraduationCap />, label: 'Student Marks' },
         { path: '/student/assessments-results', icon: <FaFileAlt />, label: 'Assessments Results' },
         { path: '/student/student-gradebook', icon: <FaBook />, label: 'Grade Book' },
         { path: '/student/student-performance-tracking', icon: <FaChartLine />, label: 'Performance Tracking' },

@@ -107,52 +107,6 @@ const StudentDashboard = () => {
 
         // Mock data for assessments similar to the StudentPerformanceTracker
         const mockAssessments = [
-          {
-            title: "Mid-Term Exam",
-            subject: "Mathematics",
-            assessmentType: "Exam",
-            dueDate: new Date(new Date().getTime() - 12 * 24 * 60 * 60 * 1000), // 12 days ago
-            obtainedMarks: 38,
-            totalMarks: 50,
-            completionStatus: "completed",
-            term: "Term 1"
-          },
-          {
-            title: "History Essay",
-            subject: "History",
-            assessmentType: "Assignment",
-            dueDate: new Date(new Date().getTime() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
-            obtainedMarks: 42,
-            totalMarks: 50,
-            completionStatus: "completed",
-            term: "Term 1"
-          },
-          {
-            title: "Science Project",
-            subject: "Science",
-            assessmentType: "Project",
-            dueDate: new Date(new Date().getTime() + 10 * 24 * 60 * 60 * 1000), // 10 days from now
-            completionStatus: "pending",
-            term: "Term 1"
-          },
-          {
-            title: "English Literature Review",
-            subject: "English",
-            assessmentType: "Test",
-            dueDate: new Date(new Date().getTime() + 3 * 24 * 60 * 60 * 1000), // 3 days from now
-            completionStatus: "pending",
-            term: "Term 1"
-          },
-          {
-            title: "Physical Education Assessment",
-            subject: "Physical Ed.",
-            assessmentType: "Practical",
-            dueDate: new Date(new Date().getTime() - 15 * 24 * 60 * 60 * 1000), // 15 days ago
-            obtainedMarks: 47,
-            totalMarks: 50,
-            completionStatus: "completed",
-            term: "Term 1"
-          }
         ];
 
         // Calculate subject performance based on completed assessments
@@ -183,16 +137,6 @@ const StudentDashboard = () => {
           subject,
           performance: Math.round(subjectMap[subject].totalScore / subjectMap[subject].assessmentCount)
         }));
-        
-        // Add subjects without completed assessments so we have all 5 subjects
-        ['Mathematics', 'Science', 'English', 'History', 'Physical Ed.'].forEach(subject => {
-          if (!subjectMap[subject]) {
-            subjectPerformance.push({
-              subject,
-              performance: null // Null indicates no data
-            });
-          }
-        });
         
         // Calculate overall performance
         const overallPerformance = totalPossible > 0 ? Math.round((totalScore / totalPossible) * 100) : null;
@@ -339,7 +283,7 @@ const StudentDashboard = () => {
           >
             <Menu size={20} />
           </button>
-          <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 truncate">CBC Student Dashboard</h1>
+          <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 truncate">Student Dashboard</h1>
         </div>
         <div className="flex items-center space-x-2 sm:space-x-4">
           <div className="relative">
@@ -598,53 +542,6 @@ const StudentDashboard = () => {
                 >
                   View All Assessments →
                 </button>
-              </div>
-            </section>
-
-            {/* School Calendar */}
-            <section className="bg-white shadow-sm rounded-xl p-5">
-              <h2 className="text-lg font-bold mb-4 text-gray-800 flex items-center">
-                <CalendarIcon size={18} className="mr-2 text-blue-600" />
-                Calendar
-              </h2>
-              <div>
-                <h3 className="text-md font-medium mb-4 text-gray-700">
-                  {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
-                </h3>
-                <div className="grid grid-cols-7 gap-1 mb-2">
-                  {daysOfWeek.map((day, index) => (
-                    <div key={index} className="text-center text-xs font-medium text-gray-500">
-                      {day}
-                    </div>
-                  ))}
-                </div>
-                <div className="grid grid-cols-7 gap-1 text-center">
-                  {calendar.map((day, i) => {
-                    // Highlight days with assessments
-                    const hasAssessment = performanceData.assessments.some(a => 
-                      a.dueDate && 
-                      new Date(a.dueDate).getDate() === day &&
-                      new Date(a.dueDate).getMonth() === currentDate.getMonth()
-                    );
-                    
-                    return (
-                      <div
-                        key={i}
-                        className={`p-2 rounded-lg text-sm ${
-                          day === null 
-                            ? 'text-gray-300' 
-                            : day === currentDate.getDate() 
-                              ? 'bg-blue-600 text-white font-medium' 
-                              : hasAssessment
-                                ? 'bg-yellow-100 text-yellow-800 font-medium'
-                                : 'bg-gray-50 hover:bg-blue-50 text-gray-700'
-                        }`}
-                      >
-                        {day}
-                      </div>
-                    );
-                  })}
-                </div>
               </div>
             </section>
           </>

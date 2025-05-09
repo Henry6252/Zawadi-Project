@@ -12,6 +12,7 @@ import {
   FaWhatsapp,
   FaEnvelope,
   FaHeadset,
+  FaClipboardCheck,
 } from 'react-icons/fa';
 import { MdOutlineAssessment, MdMenu, MdClose, MdHelp } from 'react-icons/md';
 import bg1 from '../../assets/bg1.png';
@@ -35,9 +36,9 @@ const TeacherSidebar = () => {
     {
       category: "Student Management",
       items: [
-        { path: '/teacher/enter-assessments-marks', icon: <MdOutlineAssessment />, label: 'Enter Assessments Marks' },
-        { path: '/teacher/assessments', icon: <FaUserCheck />, label: 'Enter Assessments' },
-        { path: '/teacher/enter-marks', icon: <FaUserCheck />, label: 'Enter Assessment 2' },
+        // { path: '/teacher/enter-assessments-marks', icon: <MdOutlineAssessment />, label: 'Enter Assessments Marks' },
+        // { path: '/teacher/assessments', icon: <FaUserCheck />, label: 'Enter Assessments' },
+        { path: '/teacher/enter-marks', icon: <FaClipboardCheck />, label: 'Enter Assessments' },
         { path: '/teacher/attendance', icon: <FaUserCheck />, label: 'Student Attendance' },
         { path: '/teacher/assignments', icon: <FaTasks />, label: 'Assignments' },
         { path: '/teacher/performance-tracking', icon: <FaChartLine />, label: 'Performance Tracking' },

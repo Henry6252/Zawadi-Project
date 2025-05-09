@@ -164,36 +164,13 @@ const StudentPerformanceTracking = () => {
   const gradeStatus = getGradeStatus();
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto">
-        {/* Alert Message */}
-        {showAlert && (
-          <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 flex justify-between items-center">
-            <div>
-              <h3 className="text-blue-800 font-medium">CBC Student Performance Dashboard</h3>
-              <p className="text-blue-700 text-sm">Track your child's academic progress including formative and summative assessments.</p>
-            </div>
-            <button onClick={() => setShowAlert(false)} className="text-blue-500 hover:text-blue-700">
-              <X size={18} />
-            </button>
-          </div>
-        )}
+    <div className="flex min-h-screen bg-gray-100 lg:pl-32">
+      <div className="flex-1 p-4 pl-18 pr-4 sm:p-6 sm:pl-18 max-w-7xl mx-auto">
 
         {/* Page Header */}
         <div className="mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Student Performance</h1>
           <p className="text-gray-600 mt-1">Track academic progress and competency achievements</p>
-        </div>
-
-        {/* Student Profile Card */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6">
-          <div className="flex items-center">
-            <img src={student.avatar} alt="Student" className="h-12 w-12 rounded-full mr-4" />
-            <div>
-              <h2 className="text-lg font-semibold text-gray-800">{student.name}</h2>
-              <p className="text-gray-600 text-sm">{student.grade} • ID: {student.id}</p>
-            </div>
-          </div>
         </div>
 
         {/* Filter Controls */}
@@ -242,7 +219,7 @@ const StudentPerformanceTracking = () => {
         ) : !hasData ? (
           <div className="space-y-6">
             {/* No Data Available Message */}
-            <div className="bg-white rounded-lg shadow p-8 text-center">
+            <div className="bg-white rounded-lg shadow p-4 sm:p-8 text-center">
               <div className="flex justify-center mb-4">
                 <Calendar size={48} className="text-gray-400" />
               </div>
@@ -267,12 +244,12 @@ const StudentPerformanceTracking = () => {
         ) : (
           <div className="space-y-6">
             {/* Stats Overview */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="bg-white rounded-lg shadow p-6">
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="bg-white rounded-lg shadow p-4 sm:p-6">
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="text-sm font-medium text-gray-500">Overall Score</p>
-                    <h3 className="text-3xl font-bold text-gray-800 mt-1">{studentStats.overallScore}%</h3>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{studentStats.overallScore}%</h3>
                   </div>
                   <span className={`${gradeStatus.color} rounded-full px-2 py-1 text-xs font-medium`}>
                     {getCurrentGrade()}
@@ -281,28 +258,28 @@ const StudentPerformanceTracking = () => {
                 <p className="text-xs text-gray-500 mt-2">Overall performance across subjects</p>
               </div>
               
-              <div className="bg-white rounded-lg shadow p-6">
+              <div className="bg-white rounded-lg shadow p-4 sm:p-6">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Attendance Rate</p>
-                  <h3 className="text-3xl font-bold text-gray-800 mt-1">{studentStats.attendanceRate}%</h3>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{studentStats.attendanceRate}%</h3>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">School attendance this {timeRange.toLowerCase()}</p>
               </div>
               
-              <div className="bg-white rounded-lg shadow p-6">
+              <div className="bg-white rounded-lg shadow p-4 sm:p-6">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Competencies Mastered</p>
-                  <h3 className="text-3xl font-bold text-gray-800 mt-1">
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">
                     {studentStats.competenciesMastered}/{studentStats.totalCompetencies}
                   </h3>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">CBC learning achievements</p>
               </div>
               
-              <div className="bg-white rounded-lg shadow p-6">
+              <div className="bg-white rounded-lg shadow p-4 sm:p-6">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Overall Status</p>
-                  <h3 className="text-3xl font-bold text-gray-800 mt-1">{gradeStatus.text}</h3>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{gradeStatus.text}</h3>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">Current academic standing</p>
               </div>
@@ -336,7 +313,7 @@ const StudentPerformanceTracking = () => {
                   </div>
                 ) : (
                   <div className="h-64 flex items-center justify-center bg-gray-50 rounded">
-                    <p className="text-gray-500 text-center">
+                    <p className="text-gray-500 text-center px-2">
                       No performance data available for the selected subject and time period
                     </p>
                   </div>
@@ -368,7 +345,7 @@ const StudentPerformanceTracking = () => {
                   </div>
                 ) : (
                   <div className="h-64 flex items-center justify-center bg-gray-50 rounded">
-                    <p className="text-gray-500 text-center">
+                    <p className="text-gray-500 text-center px-2">
                       No attendance data available for the selected time period
                     </p>
                   </div>
@@ -416,7 +393,7 @@ const StudentPerformanceTracking = () => {
                     <div key={index} className="p-4 flex items-start">
                       <Book size={16} className="text-blue-500 mt-1 mr-3 flex-shrink-0" />
                       <div className="flex-1">
-                        <div className="flex justify-between items-center mb-1">
+                        <div className="flex justify-between items-center mb-1 flex-wrap">
                           <h4 className="text-sm font-medium text-gray-900">{item.title}</h4>
                           <span className="text-xs text-gray-500">{item.date}</span>
                         </div>
@@ -444,7 +421,7 @@ const StudentPerformanceTracking = () => {
                       <div className="flex items-start mb-2">
                         <img className="h-8 w-8 rounded-full mr-2" src="/api/placeholder/32/32" alt="Teacher" />
                         <div>
-                          <div className="flex items-center">
+                          <div className="flex items-center flex-wrap">
                             <h4 className="text-sm font-medium text-gray-900">{comment.teacher}</h4>
                             <span className="mx-1 text-gray-500 text-xs">•</span>
                             <span className="text-xs text-gray-500">{comment.subject}</span>
@@ -464,18 +441,7 @@ const StudentPerformanceTracking = () => {
             </div>
           </div>
         )}
-
-        {/* Help Section */}
-        <div className="mt-6 bg-blue-50 rounded-lg p-4 border border-blue-100">
-          <h3 className="text-blue-800 font-medium mb-2">Need Help?</h3>
-          <p className="text-blue-700 text-sm mb-3">
-            If you have any questions about your child's performance or CBC assessment, please contact the class teacher or school administration.
-          </p>
-          <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Contact School</button>
-            <button className="bg-white text-blue-600 border border-blue-600 px-4 py-2 rounded-md hover:bg-blue-50 text-sm">View CBC Resources</button>
-          </div>
-        </div>
+        
       </div>
     </div>
   );
