@@ -386,7 +386,7 @@ const StudentDashboard = () => {
               <section className="bg-white shadow-sm rounded-xl p-4 sm:p-5">
                 <h2 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-gray-800 flex items-center">
                   <User size={16} className="mr-2 text-blue-600" />
-                  Student Profile
+                  Parent Profile
                 </h2>
                 <div className="flex flex-col items-center">
                   <div className="h-16 w-16 sm:h-20 sm:w-20 lg:h-24 lg:w-24 rounded-full bg-blue-100 overflow-hidden mb-3 sm:mb-4 flex items-center justify-center text-blue-600 text-xl font-bold border-2 border-blue-200">
