@@ -318,7 +318,7 @@ const TeachersGradeBook = () => {
               onClick={() => navigate('/teacher/monthly-report-form')}
               className="bg-amber-500 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-amber-600 transition-colors flex items-center"
             >
-              <FaFileAlt className="mr-2" /> Termly Report
+              <FaFileAlt className="mr-2" /> Switch to Termly Report
             </button>
           </div>
 
@@ -494,19 +494,11 @@ const TeachersGradeBook = () => {
                           }
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         >
-                          <option value="">--</option>
-                          <option value="A">A</option>
-                          <option value="A-">A-</option>
-                          <option value="B+">B+</option>
-                          <option value="B">B</option>
-                          <option value="B-">B-</option>
-                          <option value="C+">C+</option>
-                          <option value="C">C</option>
-                          <option value="C-">C-</option>
-                          <option value="D+">D+</option>
-                          <option value="D">D</option>
-                          <option value="D-">D-</option>
-                          <option value="F">F</option>
+                      <option value="">--</option>
+                      <option value="Exceeds Expectations (EM)">Exceeds Expectations (EM)</option>
+                      <option value="Meets Expectations (ME)">Meets Expectations (ME)</option>
+                      <option value="Approaching Expectations (AE)">Approaching Expectations (AE)</option>
+                      <option value="Below Expectations (BE)">Below Expectations (BE)</option>
                         </select>
                       </div>
                       <div className="sm:col-span-4">

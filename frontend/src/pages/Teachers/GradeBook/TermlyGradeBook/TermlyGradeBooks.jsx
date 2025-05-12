@@ -916,13 +916,12 @@ const TermlyGradeBooks = () => {
                       }
                       className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-white"
                     >
-                      <option value="" disabled>Select Grade</option>
-                      <option value="A">A - Excellent</option>
-                      <option value="B">B - Very Good</option>
-                      <option value="C">C - Good</option>
-                      <option value="D">D - Satisfactory</option>
-                      <option value="E">E - Need Improvement</option>
-                      <option value="F">F - Unsatisfactory</option>
+                  <option value="">--</option>
+                  <option value="Exceeds Expectations (EM)">Exceeds Expectations (EM)</option>
+                  <option value="Meets Expectations (ME)">Meets Expectations (ME)</option>
+                  <option value="Approaching Expectations (AE)">Approaching Expectations (AE)</option>
+                  <option value="Below Expectations (BE)">Below Expectations (BE)</option>
+
                     </select>
                   </div>
                   
