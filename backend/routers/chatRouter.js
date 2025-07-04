@@ -1,5 +1,5 @@
 import express from 'express';
-import { chatWithAI, generateNotes, generateQuiz } from '../Controllers/chatController.js';
+import { chatWithAI, generateNotes, generateQuiz } from '../controllers/chatController.js';
 
 const router = express.Router();
 
