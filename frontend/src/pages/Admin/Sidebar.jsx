@@ -51,17 +51,24 @@ const AdminSidebar = () => {
       ]
     },
     {
+      category: "Approval & Reporting",
+      items: [
+        { path: '/admin/teacher-reports', icon: <FaUserTie />, label: 'Approve Teacher Reports' },
+        { path: '/admin/analytics', icon: <BsGraphUp />, label: 'School Analytics' },
+      ]
+    },
+    {
       category: "Administration",
       items: [
         { path: '/admin/settings', icon: <MdAdminPanelSettings />, label: 'Settings' },
       ]
     },
-        {
-          category: "Support & Help",
-          items: [
-            { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
-          ]
-        }
+    {
+      category: "Support & Help",
+      items: [
+        { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
+      ]
+    }
   ];
 
   return (

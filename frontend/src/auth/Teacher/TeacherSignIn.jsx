@@ -4,7 +4,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import auth from '../../assets/auth.png'; // Import the image
+import auth from '../../assets/auth.png';
 
 // Custom styles for toast responsiveness
 const customToastStyle = `
@@ -143,4 +143,5 @@ const TeacherSignIn = () => {
 };
 
 export default TeacherSignIn;
+
 

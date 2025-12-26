@@ -31,18 +31,18 @@ const TeacherSidebar = () => {
         { path: '/teacher/dashboard', icon: <BsGraphUp />, label: 'Dashboard' },
         { path: '/teacher/lesson-plans', icon: <FaBookOpen />, label: 'Lesson Plans' },
         { path: '/teacher/reporting-time', icon: <FaClipboardList />, label: 'Teacher Reporting Time' },
+        { path: '/teacher/curriculum-planning', icon: <FaClipboardCheck />, label: 'Curriculum Planning' },  // New
       ]
     },
     {
       category: "Student Management",
       items: [
-        // { path: '/teacher/enter-assessments-marks', icon: <MdOutlineAssessment />, label: 'Enter Assessments Marks' },
-        // { path: '/teacher/assessments', icon: <FaUserCheck />, label: 'Enter Assessments' },
         { path: '/teacher/enter-marks', icon: <FaClipboardCheck />, label: 'Enter Assessments' },
         { path: '/teacher/attendance', icon: <FaUserCheck />, label: 'Student Attendance' },
         { path: '/teacher/assignments', icon: <FaTasks />, label: 'Assignments' },
         { path: '/teacher/performance-tracking', icon: <FaChartLine />, label: 'Performance Tracking' },
         { path: '/teacher/gradebook', icon: <MdOutlineAssessment />, label: 'Gradebook' },
+        { path: '/teacher/competency-tracking', icon: <FaChartLine />, label: 'Competency Tracking' },  // New
       ]
     },
     {
@@ -50,6 +50,14 @@ const TeacherSidebar = () => {
       items: [
         { path: '/teacher/announcement', icon: <FaBullhorn />, label: 'Parent Communication' },
         { path: '/teacher/resource-center', icon: <FaBook />, label: 'Resource Center' },
+        { path: '/teacher/evidence-upload', icon: <FaBookOpen />, label: 'Upload Evidence' },  // New
+      ]
+    },
+    {
+      category: "Reports & Analytics",
+      items: [
+        { path: '/teacher/learner-reports', icon: <FaClipboardList />, label: 'Learner Reports' },  // New
+        { path: '/teacher/progress-reports', icon: <FaChartLine />, label: 'Progress Reports' },  // New
       ]
     },
     {
@@ -120,7 +128,7 @@ const TeacherSidebar = () => {
               </ul>
             </div>
           ))}
-          
+
           {/* Version Information */}
           <div className="px-4 py-2 text-xs text-gray-400 mt-auto mb-4">
             Version 1.0.0

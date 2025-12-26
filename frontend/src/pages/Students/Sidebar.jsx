@@ -42,8 +42,6 @@ const StudentSidebar = () => {
     {
       category: "Performance",
       items: [
-        // { path: '/student/grades', icon: <FaClipboard />, label: 'Grades' },
-        // { path: '/student/student-grades', icon: <FaGraduationCap />, label: 'Student Marks' },
         { path: '/student/assessments-results', icon: <FaFileAlt />, label: 'Assessments Results' },
         { path: '/student/student-gradebook', icon: <FaBook />, label: 'Grade Book' },
         { path: '/student/student-performance-tracking', icon: <FaChartLine />, label: 'Performance Tracking' },
@@ -62,12 +60,27 @@ const StudentSidebar = () => {
         { path: '/student/settings', icon: <FaCog />, label: 'Profile' },
       ]
     },
-        {
-          category: "Support & Help",
-          items: [
-            { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
-          ]
-        }
+    {
+      category: "Support & Help",
+      items: [
+        { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
+      ]
+    },
+    // Newly Added Sections for Parents/Students
+    {
+      category: "Progress & Skills",
+      items: [
+        { path: '/student/competency-skills', icon: <FaGraduationCap />, label: 'Competency & Skills Progress' },
+        { path: '/student/performance-dashboard', icon: <FaChartLine />, label: 'Performance Dashboard' },
+      ]
+    },
+    {
+      category: "Reports & Evidence",
+      items: [
+        { path: '/student/learner-reports', icon: <FaClipboard />, label: 'Learner Reports' },
+        { path: '/student/evidence-portfolio', icon: <FaFileAlt />, label: 'Evidence Portfolio' },
+      ]
+    },
   ];
 
   return (
