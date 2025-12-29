@@ -81,7 +81,7 @@ const TeacherSignIn = () => {
     <div
       className="flex items-center justify-center min-h-screen bg-cover bg-center relative"
       style={{
-        backgroundImage: `url(${auth})`, // Use the imported image directly here
+        backgroundImage: `url(${auth})`,
         backgroundPosition: 'center',
         backgroundSize: 'cover',
         backgroundAttachment: 'fixed',

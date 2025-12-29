@@ -4,7 +4,7 @@ import {
   ChevronDown, 
   Users, 
   BookOpen, 
-  Calendar as CalendarIcon, 
+  Calendar, 
   Bell, 
   User,
   LogOut,
@@ -68,14 +68,7 @@ const TeacherDashboard = () => {
       localStorage.setItem('teacherInfoFetchTime', Date.now().toString());
     } catch (error) {
       console.error('Error fetching teacher profile:', error);
-      setTeacherProfile({
-        username: "Sarah Johnson",
-        department: "Science",
-        employeeId: "T12345",
-        email: "sarah.johnson@school.edu",
-        role: "teacher",
-        schoolName: "Springfield High School"
-      });
+      throw error;
     }
   };
 
@@ -89,7 +82,7 @@ const TeacherDashboard = () => {
       setStudents(response.data || []);
     } catch (error) {
       console.error('Error fetching students:', error);
-      setStudents(Array(105).fill({}));
+      throw error;
     }
   };
 
@@ -103,10 +96,7 @@ const TeacherDashboard = () => {
       setClasses(response.data || []);
     } catch (error) {
       console.error('Error fetching classes:', error);
-      setClasses([
-        { id: 1, grade: '9th Grade Science', students: 28, room: 'Room 105', time: '09:45 - 11:15' },
-        { id: 2, grade: '10th Grade Biology', students: 30, room: 'Science Lab 2', time: '08:00 - 09:30' },
-      ]);
+      throw error;
     }
   };
 
@@ -120,20 +110,7 @@ const TeacherDashboard = () => {
       setRecentAnnouncements(response.data || []);
     } catch (error) {
       console.error('Error fetching announcements:', error);
-      setRecentAnnouncements([
-        { 
-          id: 1, 
-          announcement: "Science Fair registration deadline extended to April 25", 
-          section: "All Science Classes", 
-          created_at: "Apr 18, 2025" 
-        },
-        { 
-          id: 2, 
-          announcement: "Lab reports for Chapter 8 experiments due this Friday", 
-          section: "10th Grade Biology", 
-          created_at: "Apr 17, 2025" 
-        },
-      ]);
+      throw error;
     }
   };
 
@@ -335,7 +312,7 @@ const TeacherDashboard = () => {
             <section className="bg-white shadow-sm rounded-xl p-5">
               <h2 className="text-lg font-bold mb-4 text-gray-800">Calendar</h2>
               <div className="text-center p-4 bg-gray-50 rounded-lg">
-                <CalendarIcon size={40} className="mx-auto text-gray-400 mb-2" />
+                <Calendar size={40} className="mx-auto text-gray-400 mb-2" />
                 <p className="text-gray-600 font-medium">
                   {currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                 </p>
@@ -349,5 +326,3 @@ const TeacherDashboard = () => {
 };
 
 export default TeacherDashboard;
-
-

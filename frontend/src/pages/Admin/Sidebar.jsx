@@ -68,7 +68,18 @@ const AdminSidebar = () => {
       items: [
         { path: '/contact-us', icon: <FaHeadset />, label: 'Contact Support' },
       ]
-    }
+    },
+    {
+  category: "Approval & Reporting",
+  items: [
+    { path: '/admin/teacher-reports', label: 'Approve Teacher Reports' },
+    { path: '/admin/syllabus-coverage', label: 'Syllabus Coverage' },
+    { path: '/admin/teacher-performance', label: 'Teacher Performance' },
+    { path: '/admin/analytics', label: 'School Analytics' },
+  ]
+}
+
+
   ];
 
   return (

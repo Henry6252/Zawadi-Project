@@ -80,6 +80,12 @@ import TermlyGradeBooks from './pages/Teachers/GradeBook/TermlyGradeBook/TermlyG
 import TermlyReportList from './pages/Teachers/GradeBook/TermlyGradeBook/TermlyReportList.jsx';
 import OurPartnerSchools from './components/Home/OurPartnerSchools.jsx'
 
+import CBCEvidenceUpload from './pages/Teachers/CBCEvidenceUpload.jsx';
+import CBCSchemeOfWork from './pages/Teachers/CBCSchemeOfWork.jsx';
+import CBCLearnerReport from './pages/Teachers/CBCLearnerReport';
+import CompetencyTracker from './pages/Teachers/CompetencyTracker';
+import ProgressDashboard from './pages/Teachers/ProgressDashboard.jsx';
+
 import TeacherSidebar from "./pages/Teachers/Sidebar.jsx";
 import SuperAdminSidebar from './pages/SuperAdminDashboard/Sidebar.jsx';
 import StudentSidebar from './pages/Students/Sidebar.jsx';
@@ -161,6 +167,13 @@ const App = () => {
         <Route path="/teacher/monthly-report-form"element={<Layout><TermlyGradeBooks/></Layout>}/>
         <Route path="/teacher/termly-report-list"element={<Layout><TermlyReportList/></Layout>}/>
         <Route path="/teacher/yearly-report-list"element={<Layout><YearlyReportList/></Layout>}/>
+
+        <Route path="/teacher/evidence-upload"element={<Layout><CBCEvidenceUpload /></Layout>}/>
+        <Route path="/teacher/curriculum-planning"element={<Layout><CBCSchemeOfWork/></Layout>}/>
+        <Route path="/teacher/learner-reports"element={<Layout><CBCLearnerReport/></Layout>}/>
+        <Route path="/teacher/competency-tracking"element={<Layout><CompetencyTracker/></Layout>}/>
+        <Route path="/teacher/progress-reports"element={<Layout><ProgressDashboard/></Layout>}/>
+        
 
 
 

@@ -25,3 +25,4 @@ router.get('/teacher/profile', auth, getTeacherProfile);
 router.get('/parent/profile', auth, getParentProfile); 
 
 export default router;
+
