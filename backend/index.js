@@ -42,6 +42,7 @@ import Assessment from './models/allassessmentModel.js';
 import Rubric from './models/rubricModel.js';
 import termlyReportsRouter from './routers/termlyReportsRouter.js';
 import chatRouter from './routers/chatRouter.js';
+import cbcSchemeRouter from './routers/cbcSchemeRouter.js';
 
 
 dotenv.config();
@@ -127,9 +128,10 @@ app.use('/api/summative-assessments', assessments);
 app.use('/api/allassessments', allassessmentRouter);
 app.use('/api/reporting-time', reportingTimeRouter);
 app.use('/api/chat', chatRouter);
+app.use('/api/cbc-schemes', cbcSchemeRouter);
 
 
-// Sync database
+// Sync database 
 sequelize.sync()
   .then(() => {
     app.listen(PORT, () => {
